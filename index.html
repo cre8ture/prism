@@ -1,0 +1,2552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PRISM — Liquid Glass Optics · Kai Kleinbard</title>
+
+    <!-- Primary Metadata & Attribution -->
+    <meta name="title" content="PRISM — Liquid Glass Optics">
+    <meta name="description" content="Interactive 3D optical physics puzzle by Kai Kleinbard built with Three.js and custom GLSL shaders. Rotate beveled liquid-glass prisms to split white light via 15-band Cauchy dispersion and tune procedural Web Audio glass harmonics to unison.">
+    <meta name="author" content="Kai Kleinbard">
+    <meta name="creator" content="Kai Kleinbard">
+    <meta name="publisher" content="Kai Kleinbard">
+    <meta name="copyright" content="Kai Kleinbard">
+    <meta name="keywords" content="PRISM, Liquid Glass Optics, Three.js, GLSL Shaders, Cauchy Dispersion, Optical Puzzle, Spectral Refraction, Glass Harmonics, Kai Kleinbard">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="theme-color" content="#000000">
+    <meta name="application-name" content="PRISM — Liquid Glass Optics">
+    <meta name="apple-mobile-web-app-title" content="PRISM">
+    <link rel="canonical" href="https://cre8ture.github.io/prism/">
+
+    <!-- Icons & Manifest -->
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+    <link rel="manifest" href="./site.webmanifest">
+
+    <!-- Open Graph / Social Embed Preview -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="PRISM — Liquid Glass Optics — Kai Kleinbard">
+    <meta property="og:title" content="PRISM — Liquid Glass Optics">
+    <meta property="og:description" content="Interactive 3D optical physics puzzle by Kai Kleinbard built with Three.js and custom GLSL shaders. Rotate beveled liquid-glass prisms to split white light via 15-band Cauchy dispersion and tune procedural Web Audio glass harmonics to unison.">
+    <meta property="og:url" content="https://cre8ture.github.io/prism/">
+    <meta property="og:image" content="https://cre8ture.github.io/prism/og-preview.jpg">
+    <meta property="og:image:secure_url" content="https://cre8ture.github.io/prism/og-preview.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1280">
+    <meta property="og:image:height" content="720">
+    <meta property="og:image:alt" content="PRISM — Liquid Glass Optics 3D Three.js spectral dispersion puzzle with custom GLSL shaders by Kai Kleinbard">
+    <meta property="og:locale" content="en_US">
+
+    <!-- Twitter / X Card Embed Preview -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="PRISM — Liquid Glass Optics">
+    <meta name="twitter:description" content="Interactive 3D optical physics puzzle by Kai Kleinbard built with Three.js and custom GLSL shaders. Rotate beveled liquid-glass prisms to split white light via 15-band Cauchy dispersion and tune procedural Web Audio glass harmonics to unison.">
+    <meta name="twitter:image" content="https://cre8ture.github.io/prism/og-preview.jpg">
+    <meta name="twitter:image:alt" content="PRISM — Liquid Glass Optics 3D Three.js spectral dispersion puzzle with custom GLSL shaders by Kai Kleinbard">
+    <meta name="twitter:url" content="https://cre8ture.github.io/prism/">
+
+    <!-- Structured Data (Schema.org JSON-LD) -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "PRISM \u2014 Liquid Glass Optics",
+        "description": "Interactive 3D optical physics puzzle by Kai Kleinbard built with Three.js and custom GLSL shaders. Rotate beveled liquid-glass prisms to split white light via 15-band Cauchy dispersion and tune procedural Web Audio glass harmonics to unison.",
+        "url": "https://cre8ture.github.io/prism/",
+        "image": "https://cre8ture.github.io/prism/og-preview.jpg",
+        "thumbnailUrl": "https://cre8ture.github.io/prism/og-preview.jpg",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web",
+        "author": {
+            "@type": "Person",
+            "name": "Kai Kleinbard",
+            "url": "https://cube.kaik.space/"
+        },
+        "creator": {
+            "@type": "Person",
+            "name": "Kai Kleinbard",
+            "url": "https://cube.kaik.space/"
+        }
+    }
+    </script>
+
+    <!-- Shared Portfolio Analytics (Free GA4 via cube.kaik.space) -->
+    <script defer src="https://cube.kaik.space/analytics.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* Core minimalist black canvas styling */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000000;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #ffffff;
+            touch-action: none;
+        }
+
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Apple Liquid Glass UI Material */
+        .liquid-glass {
+            background: linear-gradient(
+                135deg,
+                rgba(255, 255, 255, 0.13) 0%,
+                rgba(255, 255, 255, 0.04) 48%,
+                rgba(255, 255, 255, 0.09) 100%
+            );
+            backdrop-filter: blur(24px) saturate(185%);
+            -webkit-backdrop-filter: blur(24px) saturate(185%);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow:
+                0 10px 36px rgba(0, 0, 0, 0.55),
+                inset 0 1px 0 rgba(255, 255, 255, 0.34),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.07);
+        }
+
+        .liquid-btn {
+            background: linear-gradient(
+                145deg,
+                rgba(255, 255, 255, 0.14) 0%,
+                rgba(255, 255, 255, 0.04) 100%
+            );
+            backdrop-filter: blur(20px) saturate(175%);
+            -webkit-backdrop-filter: blur(20px) saturate(175%);
+            border: 1px solid rgba(255, 255, 255, 0.17);
+            box-shadow:
+                0 8px 24px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.32);
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                        background 0.2s ease,
+                        border-color 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .liquid-btn:hover {
+            background: linear-gradient(
+                145deg,
+                rgba(255, 255, 255, 0.22) 0%,
+                rgba(255, 255, 255, 0.08) 100%
+            );
+            border-color: rgba(255, 255, 255, 0.34);
+            transform: translateY(-1px);
+        }
+
+        .liquid-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Auto-revealing Unison Harmony bar */
+        #unison-wrapper {
+            opacity: 0;
+            transform: translateY(-10px) scale(0.95);
+            pointer-events: none;
+            transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #unison-wrapper.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Level transition banner */
+        #level-banner {
+            opacity: 0;
+            transform: translate(-50%, -44%) scale(0.94);
+            pointer-events: none;
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #level-banner.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        /* Help Modal Animation */
+        #help-modal {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.28s ease;
+        }
+
+        #help-modal.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        #help-card {
+            transform: translateY(14px) scale(0.96);
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #help-modal.open #help-card {
+            transform: translateY(0) scale(1);
+        }
+
+        /* Target 2D HUD markers */
+        .target-ring-label {
+            position: fixed;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 4;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- 3D WebGL Canvas -->
+    <div id="canvas-container"></div>
+
+    <!-- 2D Projected Target Markers Layer -->
+    <div id="target-labels-layer" class="fixed inset-0 pointer-events-none z-10"></div>
+
+    <!-- Top Minimalist HUD -->
+    <header class="fixed top-0 left-0 right-0 z-20 flex items-center justify-between px-4 sm:px-6 pt-4 sm:pt-5 pointer-events-none">
+        <!-- Level Pill -->
+        <div class="liquid-glass rounded-full px-4 py-2 flex items-center gap-2.5 pointer-events-auto">
+            <span id="hud-level" class="text-[11px] font-semibold tracking-[0.18em] text-white/95 uppercase">LVL 01</span>
+            <span class="w-px h-3 bg-white/20"></span>
+            <span id="hud-shape" class="text-xs font-light tracking-wide text-white/75">Triangular Prism</span>
+        </div>
+
+        <!-- Top-Right Floating Glass Buttons (No bulky container behind them) -->
+        <div class="flex items-center gap-2.5 pointer-events-auto">
+            <button id="btn-audio" aria-label="Toggle Sound" title="Toggle Glass Harmonics" class="liquid-btn w-10 h-10 rounded-full flex items-center justify-center text-white/85">
+                <svg id="icon-sound-on" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+                <svg id="icon-sound-off" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <line x1="23" y1="9" x2="17" y2="15"></line>
+                    <line x1="17" y1="9" x2="23" y2="15"></line>
+                </svg>
+            </button>
+
+            <button id="btn-help" aria-label="How to Play" title="How to Play" class="liquid-btn w-10 h-10 rounded-full flex items-center justify-center text-white/90 text-sm font-medium">
+                ?
+            </button>
+        </div>
+    </header>
+
+    <!-- Auto-Revealing Unison Harmony Progress Bar (Appears ONLY when unison is active) -->
+    <div id="unison-wrapper" class="fixed top-20 left-1/2 -translate-x-1/2 z-20">
+        <div class="liquid-glass rounded-full px-4 py-2 flex items-center gap-3 min-w-[210px] sm:min-w-[250px]">
+            <span class="text-[10px] font-semibold tracking-[0.2em] uppercase text-white/90">UNISON</span>
+            <div class="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                <div id="unison-fill" class="h-full w-0 rounded-full transition-all duration-75" style="background: linear-gradient(90deg, #ff3b5c, #ffb830, #38ef7d, #36d1ff, #9b6bff);"></div>
+            </div>
+            <span id="unison-pct" class="text-[11px] font-medium tabular-nums text-white/90 w-8 text-right">0%</span>
+        </div>
+    </div>
+
+    <!-- Center Level Banner -->
+    <div id="level-banner" class="fixed top-1/2 left-1/2 z-20 text-center px-6 py-4 rounded-3xl liquid-glass">
+        <div id="banner-sub" class="text-[10px] uppercase tracking-[0.28em] text-white/60 mb-1">Level 01</div>
+        <div id="banner-title" class="text-xl sm:text-2xl font-light tracking-wide text-white">Triangular Prism</div>
+    </div>
+
+    <!-- Bottom Minimalist Floating Controls (No outer bar) -->
+    <footer class="fixed bottom-5 left-0 right-0 z-20 flex items-center justify-center gap-3 px-4 pointer-events-none">
+        <button id="btn-reset" class="liquid-btn pointer-events-auto rounded-full px-4 py-2.5 text-xs font-medium tracking-wide text-white/85 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                <path d="M3 3v5h5"></path>
+            </svg>
+            Reset
+        </button>
+
+        <button id="btn-hint" class="liquid-btn pointer-events-auto rounded-full px-4 py-2.5 text-xs font-medium tracking-wide text-white/90 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+            Align
+        </button>
+
+        <button id="btn-skip" class="liquid-btn pointer-events-auto rounded-full px-4 py-2.5 text-xs font-medium tracking-wide text-white/85 flex items-center gap-1.5">
+            Next
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </button>
+    </footer>
+
+    <!-- Liquid Glass Help Modal -->
+    <div id="help-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+        <div id="help-card" class="liquid-glass rounded-3xl max-w-md w-full p-5 sm:p-6 relative text-white">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <div class="text-[10px] uppercase tracking-[0.22em] text-white/55">Optical Guide</div>
+                    <h2 class="text-lg font-medium tracking-tight text-white">How to Play PRISM</h2>
+                </div>
+                <button id="btn-close-help" aria-label="Close guide" class="liquid-btn w-8 h-8 rounded-full flex items-center justify-center text-white/80 text-sm">
+                    ✕
+                </button>
+            </div>
+
+            <div class="space-y-3.5">
+                <!-- Step 1 Diagram -->
+                <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-3.5 flex items-center gap-3.5">
+                    <svg class="w-16 h-16 shrink-0" viewBox="0 0 72 72" fill="none">
+                        <circle cx="36" cy="36" r="28" stroke="rgba(255,255,255,0.14)" stroke-dasharray="3 3"/>
+                        <circle cx="10" cy="36" r="4.5" fill="#ffffff"/>
+                        <line x1="15" y1="36" x2="27" y2="36" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+                        <polygon points="36,21 49,45 23,45" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.65)" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M47 22 A18 18 0 0 1 53 34" stroke="#7dd3fc" stroke-width="1.6" stroke-linecap="round"/>
+                        <polyline points="50,31 53,34 55,30" stroke="#7dd3fc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <div>
+                        <div class="text-xs font-medium text-white/95 mb-0.5">1. Rotate Prisms &amp; Aim Light</div>
+                        <p class="text-[11px] sm:text-xs text-white/60 leading-relaxed">
+                            Drag near any Liquid Glass prism to rotate it independently. Drag the white emitter along the outer ring to aim the beam.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Step 2 Diagram -->
+                <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-3.5 flex items-center gap-3.5">
+                    <svg class="w-16 h-16 shrink-0" viewBox="0 0 72 72" fill="none">
+                        <line x1="6" y1="36" x2="26" y2="36" stroke="#ffffff" stroke-width="2"/>
+                        <polygon points="33,20 46,45 20,45" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.65)" stroke-width="1.5" stroke-linejoin="round"/>
+                        <line x1="40" y1="34" x2="65" y2="22" stroke="#ff4558" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="41" y1="36" x2="66" y2="36" stroke="#38ef7d" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="40" y1="38" x2="65" y2="50" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="33" y1="44" x2="24" y2="62" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="2 2"/>
+                    </svg>
+                    <div>
+                        <div class="text-xs font-medium text-white/95 mb-0.5">2. Refract &amp; Relay Spectrum</div>
+                        <p class="text-[11px] sm:text-xs text-white/60 leading-relaxed">
+                            Real Snell's Law &amp; Cauchy dispersion split white light into rainbow rays, internal bounces, and multi-prism relays.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Step 3 Diagram -->
+                <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-3.5 flex items-center gap-3.5">
+                    <svg class="w-16 h-16 shrink-0" viewBox="0 0 72 72" fill="none">
+                        <circle cx="52" cy="22" r="7" stroke="#ff4558" stroke-width="2" fill="rgba(255,69,88,0.2)"/>
+                        <circle cx="52" cy="50" r="7" stroke="#8b5cf6" stroke-width="2" fill="rgba(139,92,246,0.2)"/>
+                        <line x1="14" y1="36" x2="46" y2="23" stroke="#ff4558" stroke-width="2"/>
+                        <line x1="14" y1="36" x2="46" y2="49" stroke="#8b5cf6" stroke-width="2"/>
+                        <rect x="14" y="61" width="44" height="5" rx="2.5" fill="rgba(255,255,255,0.14)"/>
+                        <rect x="14" y="61" width="32" height="5" rx="2.5" fill="url(#ug)"/>
+                        <defs>
+                            <linearGradient id="ug" x1="14" y1="61" x2="46" y2="61" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#ff3b5c"/>
+                                <stop offset="0.5" stop-color="#38ef7d"/>
+                                <stop offset="1" stop-color="#9b6bff"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div>
+                        <div class="text-xs font-medium text-white/95 mb-0.5">3. Hold Harmonic Unison</div>
+                        <p class="text-[11px] sm:text-xs text-white/60 leading-relaxed">
+                            Match every colored ring simultaneously. The Unison bar appears once locked—hold steady to unlock the next crystal!
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <button id="btn-start-play" class="liquid-btn w-full mt-5 py-2.5 rounded-full text-xs font-medium tracking-wider uppercase text-white">
+                Continue Playing
+            </button>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // =====================================================================
+            // 1. OPTICAL SPECTRUM & PHYSICS CONSTANTS (15-Band Cauchy Dispersion)
+            // =====================================================================
+            const ARENA_RADIUS = 5.4;
+            const UNISON_DURATION = 2.0; // seconds to hold unison
+
+            const SPECTRUM = [
+                { id: 'red',    lambda: 0.680, hex: 0xff2a44, css: '#ff2a44', freq: 261.63 },
+                { id: 'red',    lambda: 0.650, hex: 0xff453a, css: '#ff453a', freq: 277.18 },
+                { id: 'orange', lambda: 0.625, hex: 0xff6b2b, css: '#ff6b2b', freq: 293.66 },
+                { id: 'orange', lambda: 0.605, hex: 0xff922b, css: '#ff922b', freq: 311.13 },
+                { id: 'yellow', lambda: 0.585, hex: 0xffc42e, css: '#ffc42e', freq: 329.63 },
+                { id: 'yellow', lambda: 0.565, hex: 0xe6f030, css: '#e6f030', freq: 349.23 },
+                { id: 'green',  lambda: 0.545, hex: 0x80f040, css: '#80f040', freq: 369.99 },
+                { id: 'green',  lambda: 0.525, hex: 0x28e878, css: '#28e878', freq: 392.00 },
+                { id: 'cyan',   lambda: 0.505, hex: 0x20e4b8, css: '#20e4b8', freq: 415.30 },
+                { id: 'cyan',   lambda: 0.488, hex: 0x28d2ff, css: '#28d2ff', freq: 440.00 },
+                { id: 'blue',   lambda: 0.470, hex: 0x309cff, css: '#309cff', freq: 466.16 },
+                { id: 'blue',   lambda: 0.452, hex: 0x4268ff, css: '#4268ff', freq: 493.88 },
+                { id: 'violet', lambda: 0.435, hex: 0x6e52ff, css: '#6e52ff', freq: 523.25 },
+                { id: 'violet', lambda: 0.418, hex: 0x9b48ff, css: '#9b48ff', freq: 554.37 },
+                { id: 'violet', lambda: 0.402, hex: 0xc248ff, css: '#c248ff', freq: 587.33 }
+            ];
+
+            // =====================================================================
+            // 2. LEVEL DEFINITIONS
+            //    Levels 1-2: Simple single-prism puzzles (1-2 targets)
+            //    Level 3: Asymmetric Emerald Trapezoid with separated secondary beam
+            //    Levels 4-6+: Multi-prism relays with diverse 3D crystal shapes
+            // =====================================================================
+            const LEVELS = [
+                {
+                    name: 'Triangular Prism',
+                    solutionLight: Math.PI,
+                    prisms: [
+                        {
+                            shape: 'triangular',
+                            sides: 3,
+                            x: 0,
+                            z: 0,
+                            radius: 1.75,
+                            height: 2.35,
+                            cauchyA: 1.44,
+                            cauchyB: 0.036,
+                            solutionRot: 0.42,
+                            startRotOffset: -0.72
+                        }
+                    ],
+                    targets: [
+                        { color: 'red', beam: 'primary' }
+                    ]
+                },
+                {
+                    name: 'Crystal Tetrahedron',
+                    solutionLight: Math.PI * 0.88,
+                    prisms: [
+                        {
+                            shape: 'tetrahedron',
+                            sides: 3,
+                            x: 0,
+                            z: 0,
+                            radius: 1.82,
+                            height: 2.5,
+                            cauchyA: 1.48,
+                            cauchyB: 0.044,
+                            solutionRot: -0.35,
+                            startRotOffset: 0.88
+                        }
+                    ],
+                    targets: [
+                        { color: 'red', beam: 'primary' },
+                        { color: 'violet', beam: 'primary' }
+                    ]
+                },
+                {
+                    name: 'Emerald Trapezoid',
+                    solutionLight: Math.PI * 1.12,
+                    prisms: [
+                        {
+                            shape: 'trapezoid',
+                            sides: 4,
+                            x: 0,
+                            z: 0,
+                            radius: 1.85,
+                            height: 2.4,
+                            cauchyA: 1.47,
+                            cauchyB: 0.045,
+                            solutionRot: 0.34,
+                            startRotOffset: -0.82
+                        }
+                    ],
+                    targets: [
+                        { color: 'red', beam: 'primary' },
+                        { color: 'cyan', beam: 'secondary' }
+                    ]
+                },
+                {
+                    name: 'Twin Prisms',
+                    solutionLight: Math.PI,
+                    prisms: [
+                        {
+                            shape: 'triangular',
+                            sides: 3,
+                            x: -1.35,
+                            z: 0.12,
+                            radius: 1.34,
+                            height: 2.15,
+                            cauchyA: 1.45,
+                            cauchyB: 0.040,
+                            solutionRot: 0.32,
+                            startRotOffset: -0.34
+                        },
+                        {
+                            shape: 'octahedron',
+                            sides: 4,
+                            x: 1.42,
+                            z: -0.18,
+                            radius: 1.36,
+                            height: 2.35,
+                            cauchyA: 1.49,
+                            cauchyB: 0.046,
+                            solutionRot: -0.28,
+                            startRotOffset: 0.58
+                        }
+                    ],
+                    targets: [
+                        { color: 'red', beam: 'primary' },
+                        { color: 'violet', beam: 'primary' },
+                        { color: 'yellow', beam: 'secondary' }
+                    ]
+                },
+                {
+                    name: 'Bipyramid & Hexagon',
+                    solutionLight: Math.PI * 0.96,
+                    prisms: [
+                        {
+                            shape: 'bipyramid',
+                            sides: 5,
+                            x: -1.38,
+                            z: -0.18,
+                            radius: 1.36,
+                            height: 2.45,
+                            cauchyA: 1.50,
+                            cauchyB: 0.048,
+                            solutionRot: 0.22,
+                            startRotOffset: 0.36
+                        },
+                        {
+                            shape: 'hexagonal',
+                            sides: 6,
+                            x: 1.40,
+                            z: 0.24,
+                            radius: 1.35,
+                            height: 2.15,
+                            cauchyA: 1.52,
+                            cauchyB: 0.052,
+                            solutionRot: -0.24,
+                            startRotOffset: -0.56
+                        }
+                    ],
+                    targets: [
+                        { color: 'red', beam: 'primary' },
+                        { color: 'blue', beam: 'primary' },
+                        { color: 'green', beam: 'secondary' },
+                        { color: 'white', beam: 'reflect' }
+                    ]
+                },
+                {
+                    name: 'Tri-Prism Constellation',
+                    solutionLight: Math.PI * 1.02,
+                    prisms: [
+                        {
+                            shape: 'triangular',
+                            sides: 3,
+                            x: -1.62,
+                            z: 0.08,
+                            radius: 1.22,
+                            height: 2.05,
+                            cauchyA: 1.46,
+                            cauchyB: 0.042,
+                            solutionRot: 0.34,
+                            startRotOffset: -0.30
+                        },
+                        {
+                            shape: 'trapezoid',
+                            sides: 4,
+                            x: 0.45,
+                            z: -0.78,
+                            radius: 1.20,
+                            height: 2.2,
+                            cauchyA: 1.49,
+                            cauchyB: 0.046,
+                            solutionRot: -0.22,
+                            startRotOffset: 0.46
+                        },
+                        {
+                            shape: 'octagonal',
+                            sides: 8,
+                            x: 1.52,
+                            z: 0.72,
+                            radius: 1.22,
+                            height: 2.1,
+                            cauchyA: 1.52,
+                            cauchyB: 0.050,
+                            solutionRot: 0.16,
+                            startRotOffset: -0.48
+                        }
+                    ],
+                    targets: [
+                        { color: 'red', beam: 'primary' },
+                        { color: 'violet', beam: 'primary' },
+                        { color: 'cyan', beam: 'secondary' },
+                        { color: 'white', beam: 'reflect' }
+                    ]
+                }
+            ];
+
+            // =====================================================================
+            // 3. CUSTOM GLSL SHADERS
+            //    - Two-Pass Apple Liquid Glass Shader (Screen-space backdrop refraction)
+            //    - Reactive Dark-Mode Caustic Background Shader
+            //    - Volumetric Gaussian Optical Beam Shader
+            //    - Fuzzy Diffused Background Illumination Shader
+            //    - Caustic Sparkle Flare Shader
+            // =====================================================================
+
+            const LIQUID_GLASS_VERTEX = `
+                varying vec3 vWorldPos;
+                varying vec3 vWorldNormal;
+                varying vec3 vViewNormal;
+                varying vec3 vViewPos;
+
+                void main() {
+                    vec4 worldPos = modelMatrix * vec4(position, 1.0);
+                    vWorldPos = worldPos.xyz;
+                    vWorldNormal = normalize(mat3(modelMatrix) * normal);
+                    vViewNormal = normalize(normalMatrix * normal);
+                    vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+                    vViewPos = -mvPos.xyz;
+                    gl_Position = projectionMatrix * mvPos;
+                }
+            `;
+
+            const LIQUID_GLASS_FRAGMENT = `
+                uniform sampler2D tBackdrop;
+                uniform vec2 uResolution;
+                uniform float uTime;
+                uniform float uRotVel;
+                uniform vec3 uEntryPoint;
+                uniform float uEntryIntensity;
+                uniform float uUnison;
+
+                varying vec3 vWorldPos;
+                varying vec3 vWorldNormal;
+                varying vec3 vViewNormal;
+                varying vec3 vViewPos;
+
+                void main() {
+                    vec2 screenUV = gl_FragCoord.xy / max(uResolution, vec2(1.0));
+                    vec3 N = normalize(vWorldNormal);
+                    vec3 V = normalize(cameraPosition - vWorldPos);
+                    vec3 vN = normalize(vViewNormal);
+
+                    // Subtle liquid surface-tension ripples driven by time & rotation
+                    float rippleAmp = 0.025 + min(abs(uRotVel) * 0.015, 0.06);
+                    float rip1 = sin(vWorldPos.x * 3.8 + uTime * 1.7) * cos(vWorldPos.z * 3.4 - uTime * 1.3);
+                    float rip2 = sin(vWorldPos.y * 4.5 - uTime * 2.1);
+                    vec2 rippleOffset = vec2(rip1, rip2) * rippleAmp;
+
+                    float ndotv = clamp(abs(dot(N, V)), 0.0, 1.0);
+                    float fresnel = pow(1.0 - ndotv, 2.8);
+                    float edgeMeniscus = pow(1.0 - ndotv, 4.5);
+
+                    // Real-time screen-space refraction with Apple Liquid Glass chromatic dispersion
+                    vec2 refractVec = vN.xy * (0.042 + 0.055 * (1.0 - ndotv)) + rippleOffset * 0.18;
+                    float caSpread = 0.008 + 0.016 * fresnel;
+
+                    // Multi-tap frosted meniscus blur around edges, crystal clear in center
+                    vec2 uvR = clamp(screenUV - refractVec * (1.0 + caSpread * 18.0), 0.002, 0.998);
+                    vec2 uvG = clamp(screenUV - refractVec, 0.002, 0.998);
+                    vec2 uvB = clamp(screenUV - refractVec * (1.0 - caSpread * 18.0), 0.002, 0.998);
+
+                    vec3 bgRefract = vec3(
+                        texture2D(tBackdrop, uvR).r,
+                        texture2D(tBackdrop, uvG).g,
+                        texture2D(tBackdrop, uvB).b
+                    );
+
+                    // Soft edge frost sampling
+                    vec2 px = (1.5 + fresnel * 3.5) / max(uResolution, vec2(1.0));
+                    vec3 blurSample = (
+                        texture2D(tBackdrop, clamp(uvG + vec2(px.x, 0.0), 0.002, 0.998)).rgb +
+                        texture2D(tBackdrop, clamp(uvG - vec2(px.x, 0.0), 0.002, 0.998)).rgb +
+                        texture2D(tBackdrop, clamp(uvG + vec2(0.0, px.y), 0.002, 0.998)).rgb +
+                        texture2D(tBackdrop, clamp(uvG - vec2(0.0, px.y), 0.002, 0.998)).rgb
+                    ) * 0.25;
+
+                    vec3 refracted = mix(bgRefract, blurSample, 0.18 + 0.45 * fresnel);
+                    // Slight optical magnification luminance boost
+                    refracted *= 1.12;
+
+                    // Studio softbox specular reflections (Apple product photography look)
+                    vec3 L1 = normalize(vec3(-0.55, 0.85, 0.45));
+                    vec3 L2 = normalize(vec3(0.75, 0.55, -0.45));
+                    vec3 H1 = normalize(L1 + V);
+                    vec3 H2 = normalize(L2 + V);
+                    float spec1 = pow(max(dot(N, H1), 0.0), 96.0) * 0.85;
+                    float spec2 = pow(max(dot(N, H2), 0.0), 42.0) * 0.35;
+                    float softbox = smoothstep(0.62, 0.92, dot(N, H1)) * 0.24;
+
+                    // Pearlescent chromatic rim iridescence
+                    vec3 irid = 0.5 + 0.5 * cos(6.28318 * (vec3(0.0, 0.33, 0.67) + fresnel * 0.85 + uTime * 0.06 + vWorldPos.x * 0.12));
+                    vec3 rimColor = mix(vec3(0.82, 0.91, 1.0), irid, 0.45 + 0.35 * uUnison);
+
+                    // Subsurface white-light scatter near the beam entry point
+                    float dEntry = distance(vWorldPos, uEntryPoint);
+                    float entryGlow = exp(-dEntry * 2.2) * uEntryIntensity;
+
+                    vec3 color = refracted;
+                    // Subtle glass body tint
+                    color += vec3(0.035, 0.045, 0.06) * (0.35 + 0.65 * fresnel);
+                    // Luminous Liquid Glass meniscus rim
+                    color += rimColor * (fresnel * 0.68 + edgeMeniscus * 0.55);
+                    // Studio highlights
+                    color += vec3(1.0) * (spec1 + softbox) + vec3(0.75, 0.88, 1.0) * spec2;
+                    // Subsurface light entry bloom
+                    color += vec3(0.95, 0.98, 1.0) * entryGlow * 0.48;
+                    // Unison harmony shimmer
+                    color += irid * uUnison * 0.18 * (0.4 + fresnel);
+
+                    gl_FragColor = vec4(color, 1.0);
+                }
+            `;
+
+            const BG_CAUSTIC_VERTEX = `
+                varying vec2 vUv;
+                void main() {
+                    vUv = uv;
+                    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                }
+            `;
+
+            const BG_CAUSTIC_FRAGMENT = `
+                uniform float uTime;
+                uniform float uPrismRot;
+                uniform float uRotVel;
+                uniform vec2 uLightPos;
+                uniform float uUnison;
+                varying vec2 vUv;
+
+                void main() {
+                    vec2 p = (vUv - 0.5) * 2.0;
+                    float r = length(p);
+                    float ang = atan(p.y, p.x);
+
+                    // Subtle dark caustic rings that react to prism rotation velocity
+                    float motion = min(abs(uRotVel) * 0.35, 1.0);
+                    float wave1 = sin(r * 18.0 - uTime * 0.7 + sin(ang * 3.0 + uPrismRot * 2.0) * 1.4);
+                    float wave2 = cos(r * 12.0 + uTime * 0.5 - cos(ang * 5.0 - uPrismRot * 1.5) * 1.2);
+                    float caustic = pow(max(0.0, (wave1 * wave2) * 0.5 + 0.5), 5.0);
+
+                    float centerFade = exp(-r * 2.1);
+
+                    // Subtle emitter halo on background
+                    float dLight = distance(p, uLightPos);
+                    float lightHalo = exp(-dLight * 4.2) * 0.065;
+
+                    vec3 baseCol = vec3(0.0);
+                    vec3 causticTint = mix(vec3(0.16, 0.22, 0.32), vec3(0.32, 0.24, 0.46), uUnison);
+                    baseCol += causticTint * caustic * centerFade * (0.08 + motion * 0.18);
+                    baseCol += vec3(0.38, 0.44, 0.55) * lightHalo;
+
+                    gl_FragColor = vec4(baseCol, 1.0);
+                }
+            `;
+
+            const PARTICLE_VERTEX = `
+                attribute float aSize;
+                attribute float aPhase;
+                attribute float aSpeed;
+                uniform float uTime;
+                uniform float uPixelRatio;
+                varying float vAlpha;
+                varying float vPhase;
+
+                void main() {
+                    vec3 pos = position;
+                    // Gentle, weightless atmospheric drift
+                    float t = uTime * aSpeed + aPhase;
+                    pos.x += sin(t * 0.55 + aPhase * 1.7) * 0.45;
+                    pos.y += cos(t * 0.42 + aPhase * 2.3) * 0.32;
+                    pos.z += sin(t * 0.48 - aPhase * 1.3) * 0.45;
+
+                    vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+                    gl_Position = projectionMatrix * mvPosition;
+
+                    float twinkle = 0.55 + 0.45 * sin(uTime * (0.8 + aSpeed * 1.4) + aPhase * 4.0);
+                    vAlpha = twinkle;
+                    vPhase = aPhase;
+
+                    gl_PointSize = aSize * uPixelRatio * (16.0 / max(-mvPosition.z, 1.0));
+                }
+            `;
+
+            const PARTICLE_FRAGMENT = `
+                uniform float uUnison;
+                varying float vAlpha;
+                varying float vPhase;
+
+                void main() {
+                    vec2 uv = gl_PointCoord - 0.5;
+                    float d = length(uv);
+                    if (d > 0.5) discard;
+
+                    // Ultra-soft feather-light bokeh mote
+                    float glow = exp(-d * d * 18.0);
+                    vec3 tint = mix(
+                        vec3(0.82, 0.90, 1.0),
+                        0.65 + 0.35 * cos(6.28318 * (vec3(0.0, 0.33, 0.67) + vPhase * 0.25)),
+                        0.22 + uUnison * 0.45
+                    );
+                    float alpha = glow * vAlpha * (0.24 + uUnison * 0.14);
+                    gl_FragColor = vec4(tint * alpha, alpha);
+                }
+            `;
+
+            const BEAM_VERTEX = `
+                varying vec2 vUv;
+                void main() {
+                    vUv = uv;
+                    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                }
+            `;
+
+            const BEAM_FRAGMENT = `
+                uniform vec3 uColor;
+                uniform float uOpacity;
+                uniform float uTime;
+                uniform float uSharpness;
+                uniform float uFadeEnd;
+                varying vec2 vUv;
+
+                void main() {
+                    // Gaussian cross-section: bright collimated optical core + soft scatter
+                    float d = abs(vUv.y - 0.5) * 2.0;
+                    float core = exp(-d * d * uSharpness);
+                    float halo = exp(-d * 3.2) * 0.38;
+
+                    // Subtle traveling photon shimmer along the beam
+                    float shimmer = 0.90 + 0.10 * sin(vUv.x * 26.0 - uTime * 6.5);
+                    float endFade = mix(1.0, smoothstep(1.0, 0.0, vUv.x), uFadeEnd);
+                    float startSoft = smoothstep(0.0, 0.04, vUv.x);
+
+                    float intensity = (core + halo) * shimmer * endFade * startSoft;
+                    vec3 col = mix(uColor, vec3(1.0), core * 0.52);
+
+                    gl_FragColor = vec4(col * intensity, intensity * uOpacity);
+                }
+            `;
+
+            const FUZZY_BG_FRAGMENT = `
+                uniform vec3 uColor;
+                uniform float uOpacity;
+                uniform float uTime;
+                varying vec2 vUv;
+
+                void main() {
+                    float d = abs(vUv.y - 0.5) * 2.0;
+                    float radial = exp(-d * d * 2.6);
+                    float along = smoothstep(0.0, 0.16, vUv.x) * smoothstep(1.0, 0.15, vUv.x);
+                    float mist = 0.88 + 0.12 * sin(vUv.x * 9.0 - uTime * 1.4 + d * 4.0);
+                    float alpha = radial * along * mist * uOpacity;
+                    gl_FragColor = vec4(uColor * alpha, alpha);
+                }
+            `;
+
+            const FLARE_FRAGMENT = `
+                uniform vec3 uColor;
+                uniform float uOpacity;
+                varying vec2 vUv;
+
+                void main() {
+                    vec2 p = (vUv - 0.5) * 2.0;
+                    float r = length(p);
+                    float core = exp(-r * r * 14.0);
+                    float halo = exp(-r * 3.6) * 0.45;
+                    float crossStar = exp(-abs(p.x) * 14.0) * exp(-abs(p.y) * 2.4) * 0.35 +
+                                      exp(-abs(p.y) * 14.0) * exp(-abs(p.x) * 2.4) * 0.35;
+                    float a = (core + halo + crossStar) * smoothstep(1.0, 0.1, r);
+                    vec3 col = mix(uColor, vec3(1.0), core * 0.65);
+                    gl_FragColor = vec4(col * a, a * uOpacity);
+                }
+            `;
+
+            // =====================================================================
+            // 4. PROCEDURAL WEB AUDIO GLASS HARMONICS ENGINE
+            // =====================================================================
+            class GlassHarmonics {
+                constructor() {
+                    this.ctx = null;
+                    this.muted = false;
+                    this.droneOsc1 = null;
+                    this.droneOsc2 = null;
+                    this.droneGain = null;
+                }
+
+                unlock() {
+                    if (this.ctx) {
+                        if (this.ctx.state === 'suspended') this.ctx.resume();
+                        return;
+                    }
+                    try {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (!AudioCtx) return;
+                        this.ctx = new AudioCtx();
+
+                        // Subtle harmonic drone for Unison charging
+                        this.droneGain = this.ctx.createGain();
+                        this.droneGain.gain.value = 0.0;
+                        this.droneGain.connect(this.ctx.destination);
+
+                        this.droneOsc1 = this.ctx.createOscillator();
+                        this.droneOsc2 = this.ctx.createOscillator();
+                        this.droneOsc1.type = 'sine';
+                        this.droneOsc2.type = 'triangle';
+                        this.droneOsc1.frequency.value = 261.63;
+                        this.droneOsc2.frequency.value = 392.00;
+                        this.droneOsc1.connect(this.droneGain);
+                        this.droneOsc2.connect(this.droneGain);
+                        this.droneOsc1.start();
+                        this.droneOsc2.start();
+                    } catch (e) {
+                        // AudioContext not available
+                    }
+                }
+
+                setMuted(m) {
+                    this.muted = m;
+                    if (this.droneGain && this.ctx) {
+                        this.droneGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05);
+                    }
+                }
+
+                playChime(freq = 523.25, duration = 0.55, volume = 0.14) {
+                    if (this.muted || !this.ctx) return;
+                    try {
+                        const now = this.ctx.currentTime;
+                        const osc = this.ctx.createOscillator();
+                        const overtone = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+
+                        osc.type = 'sine';
+                        overtone.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now);
+                        overtone.frequency.setValueAtTime(freq * 2.0, now);
+
+                        gain.gain.setValueAtTime(0.0001, now);
+                        gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+                        const overGain = this.ctx.createGain();
+                        overGain.gain.value = 0.25;
+
+                        osc.connect(gain);
+                        overtone.connect(overGain);
+                        overGain.connect(gain);
+                        gain.connect(this.ctx.destination);
+
+                        osc.start(now);
+                        overtone.start(now);
+                        osc.stop(now + duration + 0.05);
+                        overtone.stop(now + duration + 0.05);
+                    } catch (e) {}
+                }
+
+                updateUnisonDrone(progress) {
+                    if (!this.ctx || !this.droneGain) return;
+                    const now = this.ctx.currentTime;
+                    if (this.muted || progress <= 0.001) {
+                        this.droneGain.gain.setTargetAtTime(0.0, now, 0.08);
+                        return;
+                    }
+                    const targetVol = 0.03 + progress * 0.07;
+                    this.droneGain.gain.setTargetAtTime(targetVol, now, 0.06);
+                    this.droneOsc1.frequency.setTargetAtTime(261.63 + progress * 130.8, now, 0.08);
+                    this.droneOsc2.frequency.setTargetAtTime(392.00 + progress * 196.0, now, 0.08);
+                }
+
+                playWinChord() {
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((f, idx) => {
+                        setTimeout(() => this.playChime(f, 1.1, 0.12), idx * 95);
+                    });
+                }
+            }
+
+            // =====================================================================
+            // 5. MAIN 3D OPTICAL PUZZLE ENGINE (PRISM)
+            // =====================================================================
+            class PrismGame {
+                constructor() {
+                    this.container = document.getElementById('canvas-container');
+                    this.labelsLayer = document.getElementById('target-labels-layer');
+                    this.audio = new GlassHarmonics();
+                    this.clock = new THREE.Clock();
+                    this.rafId = null;
+
+                    this.levelIndex = 0;
+                    this.currentLevel = null;
+
+                    // Multi-prism & optical interaction state
+                    this.prisms = [];
+                    this.activePrismIdx = 0;
+                    this.lightAngle = Math.PI;
+                    this.targetLightAngle = Math.PI;
+
+                    // Pointer interaction state
+                    this.pointerDown = false;
+                    this.dragMode = 'prism';
+                    this.lastPointerAngle = 0;
+
+                    // Unison win state
+                    this.unisonTimer = 0;
+                    this.levelWon = false;
+
+                    // Dynamic pools / groups
+                    this.targetMeshes = [];
+                    this.bannerTimeout = null;
+
+                    this.initThree();
+                    this.initBackground();
+                    this.initEmitter();
+                    this.initInput();
+                    this.initUI();
+
+                    this.loadLevel(0);
+                    this.animate();
+                }
+
+                destroy() {
+                    if (this.rafId) cancelAnimationFrame(this.rafId);
+                    if (this.renderer && this.renderer.domElement && this.renderer.domElement.parentNode) {
+                        this.renderer.domElement.parentNode.removeChild(this.renderer.domElement);
+                    }
+                    if (this.renderer) this.renderer.dispose();
+                }
+
+                initThree() {
+                    const width = window.innerWidth;
+                    const height = window.innerHeight;
+                    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                    this.scene = new THREE.Scene();
+                    this.scene.background = new THREE.Color(0x000000);
+
+                    // Elevated cinematic perspective looking down onto the optical table
+                    const aspect = width / height;
+                    const fov = aspect < 0.85 ? 54 : 42;
+                    this.camera = new THREE.PerspectiveCamera(fov, aspect, 0.1, 100);
+                    this.camera.position.set(0, aspect < 0.85 ? 17.5 : 14.5, aspect < 0.85 ? 9.5 : 7.8);
+                    this.camera.lookAt(0, 0, 0);
+
+                    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+                    this.renderer.setPixelRatio(dpr);
+                    this.renderer.setSize(width, height);
+                    this.container.appendChild(this.renderer.domElement);
+
+                    // Offscreen RenderTarget for Two-Pass Apple Liquid Glass Refraction
+                    this.backdropRT = new THREE.WebGLRenderTarget(
+                        Math.max(1, Math.floor(width * dpr)),
+                        Math.max(1, Math.floor(height * dpr)),
+                        { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat }
+                    );
+
+                    // Scene groups
+                    this.prismGroup = new THREE.Group();
+                    this.opticsGroup = new THREE.Group();
+                    this.targetGroup = new THREE.Group();
+                    this.scene.add(this.opticsGroup);
+                    this.scene.add(this.targetGroup);
+                    this.scene.add(this.prismGroup);
+
+                    // Shared reusable geometries for beams & flares
+                    this.beamGeo = new THREE.PlaneGeometry(1, 1);
+                    this.beamGeo.translate(0.5, 0, 0);
+                    this.beamGeo.rotateX(-Math.PI / 2);
+
+                    this.beamGeoVert = new THREE.PlaneGeometry(1, 1);
+                    this.beamGeoVert.translate(0.5, 0, 0);
+
+                    this.flareGeo = new THREE.PlaneGeometry(1, 1);
+                    this.flareGeo.rotateX(-Math.PI / 2);
+
+                    this.onResizeBound = () => this.onResize();
+                    window.addEventListener('resize', this.onResizeBound);
+                }
+
+                onResize() {
+                    const width = window.innerWidth;
+                    const height = window.innerHeight;
+                    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    const aspect = width / height;
+
+                    this.camera.fov = aspect < 0.85 ? 54 : 42;
+                    this.camera.aspect = aspect;
+                    this.camera.position.set(0, aspect < 0.85 ? 17.5 : 14.5, aspect < 0.85 ? 9.5 : 7.8);
+                    this.camera.lookAt(0, 0, 0);
+                    this.camera.updateProjectionMatrix();
+
+                    this.renderer.setSize(width, height);
+                    this.backdropRT.setSize(
+                        Math.max(1, Math.floor(width * dpr)),
+                        Math.max(1, Math.floor(height * dpr))
+                    );
+
+                    this.prisms.forEach((p) => {
+                        if (p.mat) {
+                            p.mat.uniforms.uResolution.value.set(width * dpr, height * dpr);
+                        }
+                    });
+                    if (this.particleUniforms) {
+                        this.particleUniforms.uPixelRatio.value = dpr;
+                    }
+                }
+
+                initBackground() {
+                    // Reactive dark caustic plane beneath the prism
+                    this.bgUniforms = {
+                        uTime: { value: 0 },
+                        uPrismRot: { value: 0 },
+                        uRotVel: { value: 0 },
+                        uLightPos: { value: new THREE.Vector2(-0.5, 0.0) },
+                        uUnison: { value: 0 }
+                    };
+
+                    const bgGeo = new THREE.PlaneGeometry(32, 32);
+                    bgGeo.rotateX(-Math.PI / 2);
+                    const bgMat = new THREE.ShaderMaterial({
+                        vertexShader: BG_CAUSTIC_VERTEX,
+                        fragmentShader: BG_CAUSTIC_FRAGMENT,
+                        uniforms: this.bgUniforms,
+                        depthWrite: false
+                    });
+                    const bgMesh = new THREE.Mesh(bgGeo, bgMat);
+                    bgMesh.position.y = -1.6;
+                    bgMesh.renderOrder = 0;
+                    this.scene.add(bgMesh);
+
+                    // Feather-light floating atmospheric motes
+                    const pCount = 220;
+                    const pPositions = new Float32Array(pCount * 3);
+                    const pSizes = new Float32Array(pCount);
+                    const pPhases = new Float32Array(pCount);
+                    const pSpeeds = new Float32Array(pCount);
+
+                    for (let i = 0; i < pCount; i++) {
+                        const r = 0.8 + Math.pow(Math.random(), 0.7) * 11.5;
+                        const theta = Math.random() * Math.PI * 2;
+                        pPositions[i * 3] = Math.cos(theta) * r;
+                        pPositions[i * 3 + 1] = (Math.random() - 0.5) * 4.4;
+                        pPositions[i * 3 + 2] = Math.sin(theta) * r;
+                        pSizes[i] = 2.2 + Math.random() * 4.2;
+                        pPhases[i] = Math.random() * Math.PI * 2;
+                        pSpeeds[i] = 0.22 + Math.random() * 0.45;
+                    }
+
+                    const pGeo = new THREE.BufferGeometry();
+                    pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+                    pGeo.setAttribute('aSize', new THREE.BufferAttribute(pSizes, 1));
+                    pGeo.setAttribute('aPhase', new THREE.BufferAttribute(pPhases, 1));
+                    pGeo.setAttribute('aSpeed', new THREE.BufferAttribute(pSpeeds, 1));
+
+                    this.particleUniforms = {
+                        uTime: { value: 0 },
+                        uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
+                        uUnison: { value: 0 }
+                    };
+
+                    const pMat = new THREE.ShaderMaterial({
+                        vertexShader: PARTICLE_VERTEX,
+                        fragmentShader: PARTICLE_FRAGMENT,
+                        uniforms: this.particleUniforms,
+                        transparent: true,
+                        blending: THREE.AdditiveBlending,
+                        depthWrite: false
+                    });
+
+                    this.particles = new THREE.Points(pGeo, pMat);
+                    this.particles.renderOrder = 5;
+                    this.scene.add(this.particles);
+                }
+
+                initEmitter() {
+                    this.emitterGroup = new THREE.Group();
+
+                    // Luminous core orb
+                    const coreGeo = new THREE.SphereGeometry(0.24, 24, 24);
+                    const coreMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+                    const core = new THREE.Mesh(coreGeo, coreMat);
+                    this.emitterGroup.add(core);
+
+                    // Outer glass ring handle
+                    const ringGeo = new THREE.RingGeometry(0.36, 0.44, 48);
+                    ringGeo.rotateX(-Math.PI / 2);
+                    const ringMat = new THREE.MeshBasicMaterial({
+                        color: 0xd8ecff,
+                        transparent: true,
+                        opacity: 0.6,
+                        side: THREE.DoubleSide
+                    });
+                    const ring = new THREE.Mesh(ringGeo, ringMat);
+                    this.emitterGroup.add(ring);
+
+                    // Soft radial glow sprite
+                    const haloMat = new THREE.ShaderMaterial({
+                        vertexShader: BEAM_VERTEX,
+                        fragmentShader: FLARE_FRAGMENT,
+                        uniforms: {
+                            uColor: { value: new THREE.Color(0xd8ecff) },
+                            uOpacity: { value: 0.85 }
+                        },
+                        transparent: true,
+                        blending: THREE.AdditiveBlending,
+                        depthWrite: false
+                    });
+                    const halo = new THREE.Mesh(this.flareGeo, haloMat);
+                    halo.scale.set(1.6, 1, 1.6);
+                    halo.position.y = 0.02;
+                    this.emitterGroup.add(halo);
+
+                    this.scene.add(this.emitterGroup);
+                }
+
+                initUI() {
+                    // Sound toggle
+                    const btnAudio = document.getElementById('btn-audio');
+                    const iconOn = document.getElementById('icon-sound-on');
+                    const iconOff = document.getElementById('icon-sound-off');
+                    btnAudio.addEventListener('click', () => {
+                        this.audio.unlock();
+                        const nextMuted = !this.audio.muted;
+                        this.audio.setMuted(nextMuted);
+                        iconOn.classList.toggle('hidden', nextMuted);
+                        iconOff.classList.toggle('hidden', !nextMuted);
+                    });
+
+                    // Help modal open/close
+                    const modal = document.getElementById('help-modal');
+                    const openModal = () => modal.classList.add('open');
+                    const closeModal = () => modal.classList.remove('open');
+                    document.getElementById('btn-help').addEventListener('click', openModal);
+                    document.getElementById('btn-close-help').addEventListener('click', closeModal);
+                    document.getElementById('btn-start-play').addEventListener('click', closeModal);
+                    modal.addEventListener('click', (e) => {
+                        if (e.target === modal) closeModal();
+                    });
+
+                    // Reset level
+                    document.getElementById('btn-reset').addEventListener('click', () => {
+                        this.audio.unlock();
+                        this.loadLevel(this.levelIndex);
+                    });
+
+                    // Gentle align nudge button (nudges light & all prisms 55% closer to solution)
+                    document.getElementById('btn-hint').addEventListener('click', () => {
+                        this.audio.unlock();
+                        if (!this.currentLevel || this.levelWon) return;
+                        this.prisms.forEach((p) => {
+                            const diffRot = this.shortestAngleDiff(p.targetRot, p.def.solutionRot);
+                            p.targetRot += diffRot * 0.55;
+                        });
+                        const diffLight = this.shortestAngleDiff(this.targetLightAngle, this.currentLevel.solutionLight);
+                        this.targetLightAngle += diffLight * 0.55;
+                        this.audio.playChime(659.25, 0.4, 0.14);
+                    });
+
+                    // Next level
+                    document.getElementById('btn-skip').addEventListener('click', () => {
+                        this.audio.unlock();
+                        this.loadLevel(this.levelIndex + 1);
+                    });
+                }
+
+                initInput() {
+                    const raycaster = new THREE.Raycaster();
+                    const planeXZ = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+                    const hitPt = new THREE.Vector3();
+
+                    const getWorldXZ = (clientX, clientY) => {
+                        const rect = this.renderer.domElement.getBoundingClientRect();
+                        const ndc = new THREE.Vector2(
+                            ((clientX - rect.left) / rect.width) * 2 - 1,
+                            -((clientY - rect.top) / rect.height) * 2 + 1
+                        );
+                        raycaster.setFromCamera(ndc, this.camera);
+                        raycaster.ray.intersectPlane(planeXZ, hitPt);
+                        return { x: hitPt.x, z: hitPt.z };
+                    };
+
+                    const onDown = (clientX, clientY) => {
+                        this.audio.unlock();
+                        const pt = getWorldXZ(clientX, clientY);
+                        const distFromCenter = Math.hypot(pt.x, pt.z);
+                        const emitterX = Math.cos(this.lightAngle) * ARENA_RADIUS;
+                        const emitterZ = Math.sin(this.lightAngle) * ARENA_RADIUS;
+                        const distToEmitter = Math.hypot(pt.x - emitterX, pt.z - emitterZ);
+
+                        this.pointerDown = true;
+
+                        // Grabbing near the emitter or outer orbit moves the light; otherwise rotates nearest prism
+                        if (distToEmitter < 1.65 || distFromCenter > ARENA_RADIUS - 0.95) {
+                            this.dragMode = 'light';
+                            this.lastPointerAngle = Math.atan2(pt.z, pt.x);
+                            this.targetLightAngle = this.lastPointerAngle;
+                        } else {
+                            this.dragMode = 'prism';
+                            let bestIdx = 0;
+                            let bestDist = Infinity;
+                            this.prisms.forEach((p, idx) => {
+                                const d = Math.hypot(pt.x - p.def.x, pt.z - p.def.z);
+                                if (d < bestDist) {
+                                    bestDist = d;
+                                    bestIdx = idx;
+                                }
+                            });
+                            this.activePrismIdx = bestIdx;
+                            const active = this.prisms[bestIdx];
+                            this.lastPointerAngle = Math.atan2(pt.z - active.def.z, pt.x - active.def.x);
+                        }
+                    };
+
+                    const onMove = (clientX, clientY) => {
+                        if (!this.pointerDown || this.levelWon) return;
+                        const pt = getWorldXZ(clientX, clientY);
+
+                        if (this.dragMode === 'light') {
+                            const angle = Math.atan2(pt.z, pt.x);
+                            const delta = this.shortestAngleDiff(this.lastPointerAngle, angle);
+                            this.targetLightAngle += delta;
+                            this.lastPointerAngle = angle;
+                        } else if (this.dragMode === 'prism' && this.prisms[this.activePrismIdx]) {
+                            const active = this.prisms[this.activePrismIdx];
+                            const angle = Math.atan2(pt.z - active.def.z, pt.x - active.def.x);
+                            const delta = this.shortestAngleDiff(this.lastPointerAngle, angle);
+                            active.targetRot -= delta;
+                            this.lastPointerAngle = angle;
+                        }
+                    };
+
+                    const onUp = () => {
+                        this.pointerDown = false;
+                    };
+
+                    const dom = this.renderer.domElement;
+                    dom.addEventListener('mousedown', (e) => onDown(e.clientX, e.clientY));
+                    window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+                    window.addEventListener('mouseup', onUp);
+
+                    dom.addEventListener('touchstart', (e) => {
+                        if (e.touches.length > 0) {
+                            e.preventDefault();
+                            onDown(e.touches[0].clientX, e.touches[0].clientY);
+                        }
+                    }, { passive: false });
+
+                    window.addEventListener('touchmove', (e) => {
+                        if (this.pointerDown && e.touches.length > 0) {
+                            e.preventDefault();
+                            onMove(e.touches[0].clientX, e.touches[0].clientY);
+                        }
+                    }, { passive: false });
+
+                    window.addEventListener('touchend', onUp);
+
+                    // Keyboard arrow support for fine precision (Tab switches active prism)
+                    window.addEventListener('keydown', (e) => {
+                        if (this.levelWon) return;
+                        const active = this.prisms[this.activePrismIdx];
+                        if (e.key === 'Tab' && this.prisms.length > 1) {
+                            e.preventDefault();
+                            this.activePrismIdx = (this.activePrismIdx + 1) % this.prisms.length;
+                        }
+                        if (e.key === 'ArrowLeft' && active) active.targetRot += 0.06;
+                        if (e.key === 'ArrowRight' && active) active.targetRot -= 0.06;
+                        if (e.key === 'ArrowUp') this.targetLightAngle += 0.06;
+                        if (e.key === 'ArrowDown') this.targetLightAngle -= 0.06;
+                    });
+                }
+
+                shortestAngleDiff(a, b) {
+                    let diff = (b - a + Math.PI) % (Math.PI * 2);
+                    if (diff < 0) diff += Math.PI * 2;
+                    return diff - Math.PI;
+                }
+
+                // =================================================================
+                // 6. SMOOTH BEVELED APPLE LIQUID GLASS 3D PRISM GEOMETRY BUILDER
+                // =================================================================
+                getPrismLocalVerts(prismDef, scale = 1.0) {
+                    const R = prismDef.radius * scale;
+                    const verts = [];
+                    if (prismDef.shape === 'trapezoid') {
+                        verts.push(new THREE.Vector2(-R * 0.92, -R * 0.62));
+                        verts.push(new THREE.Vector2(R * 0.92, -R * 0.62));
+                        verts.push(new THREE.Vector2(R * 0.52, R * 0.68));
+                        verts.push(new THREE.Vector2(-R * 0.52, R * 0.68));
+                        return verts;
+                    }
+                    const sides = prismDef.sides || 3;
+                    for (let i = 0; i < sides; i++) {
+                        const ang = (i / sides) * Math.PI * 2;
+                        verts.push(new THREE.Vector2(Math.cos(ang) * R, Math.sin(ang) * R));
+                    }
+                    return verts;
+                }
+
+                buildPrismsForLevel(level) {
+                    while (this.prismGroup.children.length > 0) {
+                        const obj = this.prismGroup.children[0];
+                        obj.traverse((child) => {
+                            if (child.geometry) child.geometry.dispose();
+                            if (child.material) child.material.dispose();
+                        });
+                        this.prismGroup.remove(obj);
+                    }
+                    this.prisms = [];
+                    this.activePrismIdx = 0;
+
+                    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                    level.prisms.forEach((pDef, idx) => {
+                        const shape = new THREE.Shape();
+                        const verts = this.getPrismLocalVerts(pDef, 0.94);
+                        const cornerRadius = Math.min(0.22, pDef.radius * 0.14);
+                        const count = verts.length;
+
+                        for (let i = 0; i < count; i++) {
+                            const prev = verts[(i - 1 + count) % count];
+                            const curr = verts[i];
+                            const next = verts[(i + 1) % count];
+
+                            const v1 = prev.clone().sub(curr).normalize().multiplyScalar(cornerRadius);
+                            const v2 = next.clone().sub(curr).normalize().multiplyScalar(cornerRadius);
+
+                            const pStart = curr.clone().add(v1);
+                            const pEnd = curr.clone().add(v2);
+
+                            if (i === 0) shape.moveTo(pStart.x, pStart.y);
+                            else shape.lineTo(pStart.x, pStart.y);
+                            shape.quadraticCurveTo(curr.x, curr.y, pEnd.x, pEnd.y);
+                        }
+                        shape.closePath();
+
+                        const depth = pDef.height * 0.72;
+                        const extrudeSettings = {
+                            depth: depth,
+                            bevelEnabled: true,
+                            bevelSegments: 8,
+                            steps: 2,
+                            bevelSize: Math.min(0.22, pDef.radius * 0.13),
+                            bevelThickness: Math.min(0.26, pDef.height * 0.12),
+                            curveSegments: 16
+                        };
+
+                        const geo = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+                        geo.center();
+                        geo.rotateX(Math.PI / 2);
+
+                        // Sculpted 3D tapering for distinct crystal silhouettes
+                        if (
+                            pDef.shape === 'tetrahedron' ||
+                            pDef.shape === 'octahedron' ||
+                            pDef.shape === 'bipyramid' ||
+                            pDef.shape === 'octagonal'
+                        ) {
+                            const pos = geo.attributes.position;
+                            const halfH = (depth + extrudeSettings.bevelThickness * 2) * 0.5;
+                            for (let i = 0; i < pos.count; i++) {
+                                const y = pos.getY(i);
+                                const ny = y / Math.max(halfH, 0.001);
+                                let taper = 1.0;
+                                if (pDef.shape === 'tetrahedron') {
+                                    taper = 1.0 - Math.max(0, ny) * 0.42;
+                                } else if (pDef.shape === 'octagonal') {
+                                    taper = 1.0 - Math.abs(ny) * 0.18;
+                                } else {
+                                    taper = 1.0 - Math.abs(ny) * 0.34;
+                                }
+                                pos.setX(i, pos.getX(i) * taper);
+                                pos.setZ(i, pos.getZ(i) * taper);
+                            }
+                            geo.computeVertexNormals();
+                        }
+
+                        const mat = new THREE.ShaderMaterial({
+                            vertexShader: LIQUID_GLASS_VERTEX,
+                            fragmentShader: LIQUID_GLASS_FRAGMENT,
+                            uniforms: {
+                                tBackdrop: { value: this.backdropRT.texture },
+                                uResolution: { value: new THREE.Vector2(window.innerWidth * dpr, window.innerHeight * dpr) },
+                                uTime: { value: 0 },
+                                uRotVel: { value: 0 },
+                                uEntryPoint: { value: new THREE.Vector3(pDef.x, 0, pDef.z) },
+                                uEntryIntensity: { value: 0 },
+                                uUnison: { value: 0 }
+                            },
+                            transparent: true,
+                            depthWrite: true,
+                            side: THREE.FrontSide
+                        });
+
+                        const group = new THREE.Group();
+                        group.position.set(pDef.x, 0, pDef.z);
+                        const mesh = new THREE.Mesh(geo, mat);
+                        group.add(mesh);
+                        this.prismGroup.add(group);
+
+                        const startRot = pDef.solutionRot + pDef.startRotOffset;
+                        this.prisms.push({
+                            def: pDef,
+                            group: group,
+                            mesh: mesh,
+                            mat: mat,
+                            rot: startRot,
+                            targetRot: startRot,
+                            rotVelocity: 0,
+                            scale: 0.01,
+                            scaleVel: 0,
+                            spawnDelay: idx * 0.16,
+                            spawnElapsed: 0
+                        });
+                    });
+                }
+
+                // =================================================================
+                // 7. LEVEL LOADING & GUARANTEED-SOLVABLE TARGET PLACEMENT
+                // =================================================================
+                loadLevel(index) {
+                    this.levelIndex = index;
+                    const base = LEVELS[index % LEVELS.length];
+                    const cycle = Math.floor(index / LEVELS.length);
+
+                    const level = {
+                        name: base.name,
+                        solutionLight: base.solutionLight + cycle * 0.55,
+                        prisms: base.prisms.map((p, idx) => Object.assign({}, p, {
+                            solutionRot: p.solutionRot + cycle * (0.31 + idx * 0.17)
+                        })),
+                        targets: base.targets.map((t) => Object.assign({}, t))
+                    };
+                    this.currentLevel = level;
+
+                    this.levelWon = false;
+                    this.unisonTimer = 0;
+
+                    this.targetLightAngle = level.solutionLight + (index % 2 === 0 ? -0.32 : 0.32);
+                    this.lightAngle = this.targetLightAngle;
+
+                    const lvlNum = String(index + 1).padStart(2, '0');
+                    document.getElementById('hud-level').textContent = `LVL ${lvlNum}`;
+                    document.getElementById('hud-shape').textContent = level.name;
+
+                    const unisonWrap = document.getElementById('unison-wrapper');
+                    unisonWrap.classList.remove('visible');
+                    document.getElementById('unison-fill').style.width = '0%';
+                    document.getElementById('unison-pct').textContent = '0%';
+
+                    this.buildPrismsForLevel(level);
+                    this.buildTargetsForLevel(level);
+                    this.showBanner(`Level ${lvlNum}`, level.name);
+                }
+
+                showBanner(sub, title) {
+                    const banner = document.getElementById('level-banner');
+                    document.getElementById('banner-sub').textContent = sub;
+                    document.getElementById('banner-title').textContent = title;
+                    banner.classList.add('show');
+                    if (this.bannerTimeout) clearTimeout(this.bannerTimeout);
+                    this.bannerTimeout = setTimeout(() => {
+                        banner.classList.remove('show');
+                    }, 1650);
+                }
+
+                buildTargetsForLevel(level) {
+                    while (this.targetGroup.children.length > 0) {
+                        const obj = this.targetGroup.children[0];
+                        obj.traverse((c) => {
+                            if (c.geometry) c.geometry.dispose();
+                            if (c.material) c.material.dispose();
+                        });
+                        this.targetGroup.remove(obj);
+                    }
+                    this.labelsLayer.innerHTML = '';
+                    this.targetMeshes = [];
+
+                    const colorReps = {
+                        red: SPECTRUM[0],
+                        orange: SPECTRUM[2],
+                        yellow: SPECTRUM[4],
+                        green: SPECTRUM[7],
+                        cyan: SPECTRUM[9],
+                        blue: SPECTRUM[11],
+                        violet: SPECTRUM[14],
+                        white: { id: 'white', lambda: 0.55, hex: 0xe8f4ff, css: '#e8f4ff', freq: 659.25 }
+                    };
+
+                    const placements = this.verifyAndTuneSolution(level, colorReps);
+
+                    placements.forEach((pl) => {
+                        const group = new THREE.Group();
+                        group.position.set(pl.x, 0, pl.z);
+
+                        // Inner target ring
+                        const ringGeo = new THREE.RingGeometry(0.28, 0.37, 48);
+                        ringGeo.rotateX(-Math.PI / 2);
+                        const ringMat = new THREE.MeshBasicMaterial({
+                            color: pl.spec.hex,
+                            transparent: true,
+                            opacity: 0.65,
+                            side: THREE.DoubleSide
+                        });
+                        const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+                        group.add(ringMesh);
+
+                        // Extra delicate outer halo for separated secondary / reflected targets
+                        if (pl.beamType !== 'primary') {
+                            const outerGeo = new THREE.RingGeometry(0.45, 0.48, 48);
+                            outerGeo.rotateX(-Math.PI / 2);
+                            const outerMat = new THREE.MeshBasicMaterial({
+                                color: pl.spec.hex,
+                                transparent: true,
+                                opacity: 0.35,
+                                side: THREE.DoubleSide
+                            });
+                            group.add(new THREE.Mesh(outerGeo, outerMat));
+                        }
+
+                        // Center crystal receptor dot
+                        const coreGeo = new THREE.SphereGeometry(0.14, 16, 16);
+                        const coreMat = new THREE.MeshBasicMaterial({
+                            color: pl.spec.hex,
+                            transparent: true,
+                            opacity: 0.4
+                        });
+                        const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+                        group.add(coreMesh);
+
+                        // Glow flare when energized
+                        const flareMat = new THREE.ShaderMaterial({
+                            vertexShader: BEAM_VERTEX,
+                            fragmentShader: FLARE_FRAGMENT,
+                            uniforms: {
+                                uColor: { value: new THREE.Color(pl.spec.hex) },
+                                uOpacity: { value: 0.15 }
+                            },
+                            transparent: true,
+                            blending: THREE.AdditiveBlending,
+                            depthWrite: false
+                        });
+                        const flareMesh = new THREE.Mesh(this.flareGeo, flareMat);
+                        flareMesh.scale.set(1.45, 1, 1.45);
+                        flareMesh.position.y = 0.03;
+                        group.add(flareMesh);
+
+                        this.targetGroup.add(group);
+
+                        // Minimalist 2D ring indicator
+                        const el = document.createElement('div');
+                        el.className = 'target-ring-label';
+                        el.innerHTML = `<div class="w-2 h-2 rounded-full transition-transform duration-200" style="background:${pl.spec.css}; box-shadow: 0 0 10px ${pl.spec.css};"></div>`;
+                        this.labelsLayer.appendChild(el);
+
+                        this.targetMeshes.push({
+                            colorId: pl.colorId,
+                            beamType: pl.beamType,
+                            spec: pl.spec,
+                            x: pl.x,
+                            z: pl.z,
+                            group,
+                            ringMat,
+                            coreMat,
+                            flareMat,
+                            labelEl: el,
+                            hit: false,
+                            wasHit: false,
+                            charge: 0
+                        });
+                    });
+                }
+
+                simulateSolutionTargets(level, lightAngle, prismRots, colorReps) {
+                    const prismPolys = level.prisms.map((pDef, idx) => ({
+                        pts: this.getPrismPolygon2D(pDef, prismRots[idx], 1.0),
+                        cauchyA: pDef.cauchyA,
+                        cauchyB: pDef.cauchyB,
+                        index: idx
+                    }));
+
+                    const origin = {
+                        x: Math.cos(lightAngle) * ARENA_RADIUS,
+                        z: Math.sin(lightAngle) * ARENA_RADIUS
+                    };
+                    const dir = {
+                        x: -Math.cos(lightAngle),
+                        z: -Math.sin(lightAngle)
+                    };
+
+                    const firstHit = this.intersectRayPrisms(origin.x, origin.z, dir.x, dir.z, prismPolys, 0.001);
+                    if (!firstHit) return { valid: false, score: -1, placements: [] };
+
+                    const cosIncidence = Math.abs(dir.x * firstHit.nx + dir.z * firstHit.nz);
+                    if (cosIncidence < 0.20) return { valid: false, score: -1, placements: [] };
+
+                    const intersectArenaCircle = (ox, oz, dx, dz) => {
+                        const b = 2 * (ox * dx + oz * dz);
+                        const c = ox * ox + oz * oz - ARENA_RADIUS * ARENA_RADIUS;
+                        const disc = b * b - 4 * c;
+                        if (disc >= 0) {
+                            const t = (-b + Math.sqrt(disc)) * 0.5;
+                            if (t > 0) return { x: ox + dx * t, z: oz + dz * t };
+                        }
+                        return null;
+                    };
+
+                    const placements = [];
+                    const targetList = level.targets || [];
+                    let maxPrismsHit = 1;
+
+                    for (let i = 0; i < targetList.length; i++) {
+                        const tDef = targetList[i];
+                        const colorId = typeof tDef === 'string' ? tDef : tDef.color;
+                        const beamType = typeof tDef === 'string' ? 'primary' : (tDef.beam || 'primary');
+                        const spec = colorReps[colorId] || SPECTRUM[0];
+                        const trace = this.traceSpectralRayMulti(origin, dir, prismPolys, spec.lambda);
+                        maxPrismsHit = Math.max(maxPrismsHit, trace.prismsHit);
+
+                        let rayOrigin = null;
+                        let rayDir = null;
+
+                        if (beamType === 'reflect') {
+                            if (trace.firstEntryHit && trace.outerReflectDir) {
+                                rayOrigin = { x: trace.firstEntryHit.x, z: trace.firstEntryHit.z };
+                                rayDir = trace.outerReflectDir;
+                            }
+                        } else if (beamType === 'secondary') {
+                            if (trace.secondaryWisps.length > 0) {
+                                const w = trace.secondaryWisps[0];
+                                rayOrigin = { x: w.x, z: w.z };
+                                rayDir = { x: w.dx, z: w.dz };
+                            }
+                        } else if (trace.exitOrigin && trace.exitDir) {
+                            rayOrigin = trace.exitOrigin;
+                            rayDir = trace.exitDir;
+                        }
+
+                        if (!rayOrigin || !rayDir) {
+                            return { valid: false, score: -1, placements: [] };
+                        }
+
+                        const pt = intersectArenaCircle(rayOrigin.x, rayOrigin.z, rayDir.x, rayDir.z);
+                        if (!pt) return { valid: false, score: -1, placements: [] };
+
+                        const distToEmitter = Math.hypot(pt.x - origin.x, pt.z - origin.z);
+                        if (distToEmitter < 1.35) return { valid: false, score: -1, placements: [] };
+
+                        placements.push({ colorId, beamType, spec, x: pt.x, z: pt.z });
+                    }
+
+                    // Ensure clean spacing between targets
+                    let minCrossBeamDist = 99;
+                    for (let i = 0; i < placements.length; i++) {
+                        for (let j = i + 1; j < placements.length; j++) {
+                            const d = Math.hypot(placements[i].x - placements[j].x, placements[i].z - placements[j].z);
+                            const sameBeam = placements[i].beamType === placements[j].beamType;
+                            if (sameBeam && d < 0.35) return { valid: false, score: -1, placements: [] };
+                            if (!sameBeam) {
+                                if (d < 1.15) return { valid: false, score: -1, placements: [] };
+                                minCrossBeamDist = Math.min(minCrossBeamDist, d);
+                            }
+                        }
+                    }
+
+                    // Stability check across ±0.022 rad jitter
+                    let stabilityBonus = 0;
+                    const testOffsets = [-0.022, 0.022];
+                    for (let o = 0; o < testOffsets.length; o++) {
+                        const testPolys = level.prisms.map((pDef, idx) => ({
+                            pts: this.getPrismPolygon2D(pDef, prismRots[idx] + testOffsets[o], 1.0),
+                            cauchyA: pDef.cauchyA,
+                            cauchyB: pDef.cauchyB,
+                            index: idx
+                        }));
+                        const testEntry = this.intersectRayPrisms(origin.x, origin.z, dir.x, dir.z, testPolys, 0.001);
+                        if (!testEntry) return { valid: false, score: -1, placements: [] };
+                        const testOuterRef = this.reflect2D(dir, testEntry.nx, testEntry.nz);
+
+                        for (let i = 0; i < placements.length; i++) {
+                            const p = placements[i];
+                            let rx = 0, rz = 0, rdx = 0, rdz = 0, found = false;
+                            if (p.beamType === 'reflect') {
+                                rx = testEntry.x; rz = testEntry.z;
+                                rdx = testOuterRef.x; rdz = testOuterRef.z;
+                                found = true;
+                            } else {
+                                const tr = this.traceSpectralRayMulti(origin, dir, testPolys, p.spec.lambda);
+                                if (p.beamType === 'secondary' && tr.secondaryWisps.length > 0) {
+                                    rx = tr.secondaryWisps[0].x; rz = tr.secondaryWisps[0].z;
+                                    rdx = tr.secondaryWisps[0].dx; rdz = tr.secondaryWisps[0].dz;
+                                    found = true;
+                                } else if (p.beamType === 'primary' && tr.exitOrigin && tr.exitDir) {
+                                    rx = tr.exitOrigin.x; rz = tr.exitOrigin.z;
+                                    rdx = tr.exitDir.x; rdz = tr.exitDir.z;
+                                    found = true;
+                                }
+                            }
+                            if (!found) return { valid: false, score: -1, placements: [] };
+                            const vx = p.x - rx;
+                            const vz = p.z - rz;
+                            const proj = vx * rdx + vz * rdz;
+                            const perp = Math.abs(vx * rdz - vz * rdx);
+                            if (proj <= 0 || perp > 0.56) {
+                                return { valid: false, score: -1, placements: [] };
+                            }
+                            stabilityBonus += (0.56 - perp);
+                        }
+                    }
+
+                    const relayBonus = level.prisms.length > 1 ? maxPrismsHit * 6.0 : 0;
+                    const score = relayBonus + cosIncidence * 2.0 + Math.min(minCrossBeamDist, 6.0) + stabilityBonus;
+                    return { valid: true, score, placements, maxPrismsHit };
+                }
+
+                verifyAndTuneSolution(level, colorReps) {
+                    const initRots = level.prisms.map((p) => p.solutionRot);
+                    let best = this.simulateSolutionTargets(level, level.solutionLight, initRots, colorReps);
+                    let bestLight = level.solutionLight;
+                    let bestRots = initRots.slice();
+
+                    const needsSearch = !best.valid || (level.prisms.length > 1 && best.maxPrismsHit < 2);
+                    if (needsSearch) {
+                        const rotSteps = 24;
+                        const lightOffsets = [0, 0.22, -0.22, 0.45, -0.45, 0.78, -0.78];
+                        const p0Sides = level.prisms[0].sides || 4;
+                        for (let li = 0; li < lightOffsets.length; li++) {
+                            const candLight = level.solutionLight + lightOffsets[li];
+                            for (let ri = 0; ri < rotSteps; ri++) {
+                                const candRots = initRots.slice();
+                                candRots[0] = (ri / rotSteps) * ((Math.PI * 2) / p0Sides);
+                                const res = this.simulateSolutionTargets(level, candLight, candRots, colorReps);
+                                if (res.valid && res.score > best.score) {
+                                    best = res;
+                                    bestLight = candLight;
+                                    bestRots = candRots.slice();
+                                }
+                            }
+                            if (best.valid && (level.prisms.length === 1 || best.maxPrismsHit >= 2)) break;
+                        }
+                    }
+
+                    if (best.valid) {
+                        level.solutionLight = bestLight;
+                        level.prisms.forEach((p, idx) => {
+                            p.solutionRot = bestRots[idx];
+                            if (this.prisms[idx]) {
+                                const startRot = p.solutionRot + p.startRotOffset;
+                                this.prisms[idx].rot = startRot;
+                                this.prisms[idx].targetRot = startRot;
+                            }
+                        });
+                        this.targetLightAngle = level.solutionLight + (this.levelIndex % 2 === 0 ? -0.32 : 0.32);
+                        this.lightAngle = this.targetLightAngle;
+                        return best.placements;
+                    }
+
+                    // Safe fallback: downgrade secondary targets to primary
+                    const fallbackLevel = Object.assign({}, level, {
+                        targets: level.targets.map((t) => ({
+                            color: typeof t === 'string' ? t : t.color,
+                            beam: (typeof t !== 'string' && t.beam === 'reflect') ? 'reflect' : 'primary'
+                        }))
+                    });
+                    const fb = this.simulateSolutionTargets(fallbackLevel, level.solutionLight, initRots, colorReps);
+                    return fb.placements;
+                }
+
+                // =================================================================
+                // 8. 2D EXACT MULTI-PRISM OPTICAL RAYTRACING (Snell's Law + Fresnel)
+                // =================================================================
+                getPrismPolygon2D(prismDef, rotY, scale = 1.0) {
+                    const localVerts = this.getPrismLocalVerts(prismDef, scale);
+                    const cosR = Math.cos(rotY);
+                    const sinR = Math.sin(rotY);
+                    const pts = [];
+                    for (let i = 0; i < localVerts.length; i++) {
+                        const lx = localVerts[i].x;
+                        const lz = localVerts[i].y;
+                        pts.push({
+                            x: prismDef.x + (lx * cosR + lz * sinR),
+                            z: prismDef.z + (-lx * sinR + lz * cosR)
+                        });
+                    }
+                    return pts;
+                }
+
+                intersectRayPrisms(ox, oz, dx, dz, prismPolys, minT = 0.001, skipIdx = -1) {
+                    let best = null;
+                    for (let p = 0; p < prismPolys.length; p++) {
+                        if (p === skipIdx) continue;
+                        const hit = this.intersectRayPolygon(ox, oz, dx, dz, prismPolys[p].pts, minT);
+                        if (hit && (!best || hit.t < best.t)) {
+                            hit.prismIdx = p;
+                            best = hit;
+                        }
+                    }
+                    return best;
+                }
+
+                intersectRayPolygon(ox, oz, dx, dz, poly, minT = 0.001) {
+                    let closestT = Infinity;
+                    let hit = null;
+                    const n = poly.length;
+
+                    for (let i = 0; i < n; i++) {
+                        const a = poly[i];
+                        const b = poly[(i + 1) % n];
+                        const ex = b.x - a.x;
+                        const ez = b.z - a.z;
+
+                        const denom = dx * ez - dz * ex;
+                        if (Math.abs(denom) < 1e-7) continue;
+
+                        const qx = a.x - ox;
+                        const qz = a.z - oz;
+                        const t = (qx * ez - qz * ex) / denom;
+                        const u = (qx * dz - qz * dx) / denom;
+
+                        if (t > minT && t < closestT && u >= -1e-5 && u <= 1 + 1e-5) {
+                            closestT = t;
+                            const len = Math.hypot(ex, ez) || 1;
+                            let nx = ez / len;
+                            let nz = -ex / len;
+                            // Ensure normal opposes incoming ray
+                            if (nx * dx + nz * dz > 0) {
+                                nx = -nx;
+                                nz = -nz;
+                            }
+                            hit = {
+                                t,
+                                x: ox + dx * t,
+                                z: oz + dz * t,
+                                nx,
+                                nz
+                            };
+                        }
+                    }
+                    return hit;
+                }
+
+                reflect2D(dir, nx, nz) {
+                    const dot = dir.x * nx + dir.z * nz;
+                    const rx = dir.x - 2 * dot * nx;
+                    const rz = dir.z - 2 * dot * nz;
+                    const len = Math.hypot(rx, rz) || 1;
+                    return { x: rx / len, z: rz / len };
+                }
+
+                refract2D(dir, nx, nz, eta) {
+                    const cosi = -(dir.x * nx + dir.z * nz);
+                    const k = 1.0 - eta * eta * (1.0 - cosi * cosi);
+                    if (k < 0.0) return null; // Total Internal Reflection
+                    const rx = eta * dir.x + (eta * cosi - Math.sqrt(k)) * nx;
+                    const rz = eta * dir.z + (eta * cosi - Math.sqrt(k)) * nz;
+                    const len = Math.hypot(rx, rz) || 1;
+                    return { x: rx / len, z: rz / len };
+                }
+
+                traceSpectralRayMulti(origin, dir, prismPolys, lambda) {
+                    const result = {
+                        firstEntryHit: null,
+                        outerReflectDir: null,
+                        prismEntries: [],
+                        airSegments: [],
+                        internalSegments: [],
+                        bounceLattice: [],
+                        secondaryWisps: [],
+                        exitOrigin: null,
+                        exitDir: null,
+                        prismsHit: 0
+                    };
+
+                    let curOrigin = { x: origin.x, z: origin.z };
+                    let curDir = { x: dir.x, z: dir.z };
+                    let lastPrismIdx = -1;
+
+                    // Multi-prism relay chain (up to 4 prism crossings)
+                    for (let hop = 0; hop < 4; hop++) {
+                        const hit1 = this.intersectRayPrisms(curOrigin.x, curOrigin.z, curDir.x, curDir.z, prismPolys, 0.002, lastPrismIdx);
+                        if (!hit1) {
+                            if (hop > 0) {
+                                result.exitOrigin = curOrigin;
+                                result.exitDir = curDir;
+                            }
+                            break;
+                        }
+
+                        result.prismsHit++;
+                        result.prismEntries.push({ prismIdx: hit1.prismIdx, x: hit1.x, z: hit1.z });
+
+                        if (hop === 0) {
+                            result.firstEntryHit = hit1;
+                            result.outerReflectDir = this.reflect2D(curDir, hit1.nx, hit1.nz);
+                        } else {
+                            result.airSegments.push({
+                                x1: curOrigin.x, z1: curOrigin.z,
+                                x2: hit1.x, z2: hit1.z
+                            });
+                        }
+
+                        const polyObj = prismPolys[hit1.prismIdx];
+                        const nGlass = polyObj.cauchyA + polyObj.cauchyB / (lambda * lambda);
+
+                        let inDir = this.refract2D(curDir, hit1.nx, hit1.nz, 1.0 / nGlass);
+                        if (!inDir) break;
+
+                        let inPos = { x: hit1.x, z: hit1.z };
+                        let exited = false;
+
+                        for (let step = 0; step < 5; step++) {
+                            const hit2 = this.intersectRayPolygon(
+                                inPos.x + inDir.x * 0.002,
+                                inPos.z + inDir.z * 0.002,
+                                inDir.x,
+                                inDir.z,
+                                polyObj.pts,
+                                0.002
+                            );
+                            if (!hit2) break;
+
+                            result.internalSegments.push({
+                                x1: inPos.x, z1: inPos.z,
+                                x2: hit2.x, z2: hit2.z,
+                                hop: hop
+                            });
+
+                            const exitDir = this.refract2D(inDir, hit2.nx, hit2.nz, nGlass);
+                            if (exitDir) {
+                                // 5-bounce internal Fresnel reflection lattice inside EVERY hit 3D crystal
+                                let fPos = { x: hit2.x, z: hit2.z };
+                                let fDir = this.reflect2D(inDir, hit2.nx, hit2.nz);
+                                let hopWisps = 0;
+                                for (let b = 0; b < 5; b++) {
+                                    const fHit = this.intersectRayPolygon(
+                                        fPos.x + fDir.x * 0.002,
+                                        fPos.z + fDir.z * 0.002,
+                                        fDir.x,
+                                        fDir.z,
+                                        polyObj.pts,
+                                        0.002
+                                    );
+                                    if (!fHit) break;
+                                    result.bounceLattice.push({
+                                        x1: fPos.x, z1: fPos.z,
+                                        x2: fHit.x, z2: fHit.z,
+                                        depth: b,
+                                        hop: hop
+                                    });
+                                    const wispDir = this.refract2D(fDir, fHit.nx, fHit.nz, nGlass);
+                                    if (wispDir && hopWisps < 2) {
+                                        result.secondaryWisps.push({
+                                            x: fHit.x, z: fHit.z,
+                                            dx: wispDir.x, dz: wispDir.z,
+                                            depth: result.secondaryWisps.length,
+                                            hop: hop
+                                        });
+                                        hopWisps++;
+                                    }
+                                    fPos = { x: fHit.x, z: fHit.z };
+                                    fDir = this.reflect2D(fDir, fHit.nx, fHit.nz);
+                                }
+
+                                curOrigin = { x: hit2.x, z: hit2.z };
+                                curDir = exitDir;
+                                lastPrismIdx = hit1.prismIdx;
+                                exited = true;
+                                break;
+                            } else {
+                                inPos = { x: hit2.x, z: hit2.z };
+                                inDir = this.reflect2D(inDir, hit2.nx, hit2.nz);
+                            }
+                        }
+
+                        if (!exited) break;
+                    }
+
+                    return result;
+                }
+
+                // =================================================================
+                // 9. VOLUMETRIC BEAM, FUZZY BACKGROUND & CAUSTIC RENDER HELPERS
+                // =================================================================
+                clearOptics() {
+                    while (this.opticsGroup.children.length > 0) {
+                        const child = this.opticsGroup.children[0];
+                        if (child.material) child.material.dispose();
+                        this.opticsGroup.remove(child);
+                    }
+                }
+
+                addBeamSegment(x1, z1, x2, z2, hexColor, width, opacity, elapsed, sharpness = 7.0, fadeEnd = 0.0, renderOrder = 2, yPos = 0.0, crossed = false) {
+                    const dx = x2 - x1;
+                    const dz = z2 - z1;
+                    const len = Math.hypot(dx, dz);
+                    if (len < 0.005) return;
+
+                    const angle = Math.atan2(dz, dx);
+                    const mat = new THREE.ShaderMaterial({
+                        vertexShader: BEAM_VERTEX,
+                        fragmentShader: BEAM_FRAGMENT,
+                        uniforms: {
+                            uColor: { value: new THREE.Color(hexColor) },
+                            uOpacity: { value: opacity },
+                            uTime: { value: elapsed },
+                            uSharpness: { value: sharpness },
+                            uFadeEnd: { value: fadeEnd }
+                        },
+                        transparent: true,
+                        blending: THREE.AdditiveBlending,
+                        depthWrite: false,
+                        side: THREE.DoubleSide
+                    });
+
+                    const mesh = new THREE.Mesh(this.beamGeo, mat);
+                    mesh.position.set(x1, yPos, z1);
+                    mesh.rotation.y = -angle;
+                    mesh.scale.set(len, 1, width);
+                    mesh.renderOrder = renderOrder;
+                    this.opticsGroup.add(mesh);
+
+                    // Crossed vertical ribbon for 3D depth inside the crystal
+                    if (crossed) {
+                        const vMesh = new THREE.Mesh(this.beamGeoVert, mat);
+                        vMesh.position.set(x1, yPos, z1);
+                        vMesh.rotation.y = -angle;
+                        vMesh.scale.set(len, width * 0.85, 1);
+                        vMesh.renderOrder = renderOrder;
+                        this.opticsGroup.add(vMesh);
+                    }
+                }
+
+                addFuzzyBgLight(x1, z1, x2, z2, hexColor, width, opacity, elapsed) {
+                    const dx = x2 - x1;
+                    const dz = z2 - z1;
+                    const len = Math.hypot(dx, dz);
+                    if (len < 0.05) return;
+
+                    const angle = Math.atan2(dz, dx);
+                    const mat = new THREE.ShaderMaterial({
+                        vertexShader: BEAM_VERTEX,
+                        fragmentShader: FUZZY_BG_FRAGMENT,
+                        uniforms: {
+                            uColor: { value: new THREE.Color(hexColor) },
+                            uOpacity: { value: opacity },
+                            uTime: { value: elapsed }
+                        },
+                        transparent: true,
+                        blending: THREE.AdditiveBlending,
+                        depthWrite: false,
+                        side: THREE.DoubleSide
+                    });
+
+                    const mesh = new THREE.Mesh(this.beamGeo, mat);
+                    mesh.position.set(x1, -1.25, z1);
+                    mesh.rotation.y = -angle;
+                    mesh.scale.set(len, 1, width);
+                    mesh.renderOrder = 1;
+                    this.opticsGroup.add(mesh);
+                }
+
+                addCausticFlare(x, z, hexColor, size, opacity, renderOrder = 4, yPos = 0.03) {
+                    const mat = new THREE.ShaderMaterial({
+                        vertexShader: BEAM_VERTEX,
+                        fragmentShader: FLARE_FRAGMENT,
+                        uniforms: {
+                            uColor: { value: new THREE.Color(hexColor) },
+                            uOpacity: { value: opacity }
+                        },
+                        transparent: true,
+                        blending: THREE.AdditiveBlending,
+                        depthWrite: false,
+                        side: THREE.DoubleSide
+                    });
+                    const mesh = new THREE.Mesh(this.flareGeo, mat);
+                    mesh.position.set(x, yPos, z);
+                    mesh.scale.set(size, 1, size);
+                    mesh.renderOrder = renderOrder;
+                    this.opticsGroup.add(mesh);
+                }
+
+                updateOptics(elapsed) {
+                    this.clearOptics();
+
+                    this.targetMeshes.forEach((t) => {
+                        t.wasHit = t.hit;
+                        t.hit = false;
+                    });
+                    this.prisms.forEach((p) => {
+                        if (p.mat) p.mat.uniforms.uEntryIntensity.value = 0.0;
+                    });
+
+                    const origin = {
+                        x: Math.cos(this.lightAngle) * ARENA_RADIUS,
+                        z: Math.sin(this.lightAngle) * ARENA_RADIUS
+                    };
+                    const dir = {
+                        x: -Math.cos(this.lightAngle),
+                        z: -Math.sin(this.lightAngle)
+                    };
+
+                    this.emitterGroup.position.set(origin.x, 0, origin.z);
+
+                    const prismPolys = this.prisms.map((p, idx) => ({
+                        pts: this.getPrismPolygon2D(p.def, p.rot, Math.max(0.05, p.scale)),
+                        cauchyA: p.def.cauchyA,
+                        cauchyB: p.def.cauchyB,
+                        index: idx
+                    }));
+
+                    const entryHit = this.intersectRayPrisms(origin.x, origin.z, dir.x, dir.z, prismPolys, 0.001);
+
+                    // If beam misses all prisms, draw straight white beam
+                    if (!entryHit) {
+                        const farX = origin.x + dir.x * 14.0;
+                        const farZ = origin.z + dir.z * 14.0;
+                        this.addFuzzyBgLight(origin.x, origin.z, farX, farZ, 0xd8ecff, 2.8, 0.14, elapsed);
+                        this.addBeamSegment(origin.x, origin.z, farX, farZ, 0xffffff, 0.42, 0.85, elapsed, 8.0, 0.2, 2, 0);
+                        return;
+                    }
+
+                    // Update subsurface entry glow on the first hit prism
+                    const firstPrism = this.prisms[entryHit.prismIdx];
+                    if (firstPrism && firstPrism.mat) {
+                        firstPrism.mat.uniforms.uEntryPoint.value.set(entryHit.x, 0, entryHit.z);
+                        firstPrism.mat.uniforms.uEntryIntensity.value = 1.0;
+                    }
+
+                    // 1. Incoming collimated white beam + fuzzy background glow
+                    this.addFuzzyBgLight(origin.x, origin.z, entryHit.x, entryHit.z, 0xd8ecff, 2.9, 0.16, elapsed);
+                    this.addBeamSegment(origin.x, origin.z, entryHit.x, entryHit.z, 0xffffff, 0.46, 0.92, elapsed, 9.0, 0.0, 2, 0.01);
+
+                    // Entry caustic glare & outer Fresnel glass reflection
+                    this.addCausticFlare(entryHit.x, entryHit.z, 0xffffff, 1.05, 0.88, 4, 0.04);
+                    const outerRef = this.reflect2D(dir, entryHit.nx, entryHit.nz);
+                    const hasWhiteTarget = this.targetMeshes.some((t) => t.colorId === 'white');
+                    const refLen = hasWhiteTarget ? 13.5 : 5.2;
+                    const refEndX = entryHit.x + outerRef.x * refLen;
+                    const refEndZ = entryHit.z + outerRef.z * refLen;
+                    if (hasWhiteTarget) {
+                        this.addFuzzyBgLight(entryHit.x, entryHit.z, refEndX, refEndZ, 0xd8ecff, 2.2, 0.11, elapsed);
+                    }
+                    this.addBeamSegment(
+                        entryHit.x, entryHit.z, refEndX, refEndZ,
+                        0xdff0ff, hasWhiteTarget ? 0.28 : 0.22, hasWhiteTarget ? 0.56 : 0.24,
+                        elapsed, 7.2, hasWhiteTarget ? 0.35 : 1.0, 2, 0.01
+                    );
+
+                    // Check outer white reflection against 'white' targets
+                    this.targetMeshes.forEach((t) => {
+                        if (t.colorId !== 'white') return;
+                        const vx = t.x - entryHit.x;
+                        const vz = t.z - entryHit.z;
+                        const proj = vx * outerRef.x + vz * outerRef.z;
+                        if (proj > 0) {
+                            const perpDist = Math.abs(vx * outerRef.z - vz * outerRef.x);
+                            if (perpDist < 0.58) {
+                                t.hit = true;
+                            }
+                        }
+                    });
+
+                    // 2. Trace all 15 wavelengths across all prisms via Cauchy Dispersion + Snell's Law
+                    const hasSecondaryTarget = this.targetMeshes.some((t) => t.beamType === 'secondary');
+                    const midIdx = Math.floor(SPECTRUM.length / 2);
+
+                    SPECTRUM.forEach((spec, idx) => {
+                        const trace = this.traceSpectralRayMulti(origin, dir, prismPolys, spec.lambda);
+                        const ySpread = ((idx / (SPECTRUM.length - 1)) - 0.5) * 0.36;
+
+                        // Light up subsurface entry glow & entry caustic flare on EVERY downstream prism hit
+                        trace.prismEntries.forEach((pe) => {
+                            const p = this.prisms[pe.prismIdx];
+                            if (p && p.mat) {
+                                if (idx === midIdx || p.mat.uniforms.uEntryIntensity.value < 0.95) {
+                                    p.mat.uniforms.uEntryPoint.value.set(pe.x, 0, pe.z);
+                                    p.mat.uniforms.uEntryIntensity.value = 1.0;
+                                }
+                            }
+                            if (pe.prismIdx !== entryHit.prismIdx && idx % 3 === 0) {
+                                this.addCausticFlare(pe.x, pe.z, spec.hex, 0.72, 0.62, 4, 0.04);
+                            }
+                        });
+
+                        // Inter-prism air segments (rainbow beams flying between prisms)
+                        trace.airSegments.forEach((seg) => {
+                            if (idx % 2 === 0) {
+                                this.addFuzzyBgLight(seg.x1, seg.z1, seg.x2, seg.z2, spec.hex, 2.2, 0.085, elapsed);
+                            }
+                            this.addBeamSegment(
+                                seg.x1, seg.z1, seg.x2, seg.z2,
+                                spec.hex, 0.28, 0.74, elapsed, 7.6, 0.0, 2, 0.01
+                            );
+                        });
+
+                        // Primary internal refracted rays inside EVERY hit 3D crystal (vivid in 2nd & 3rd prisms too)
+                        trace.internalSegments.forEach((seg) => {
+                            const boost = seg.hop > 0 ? 1.22 : 1.0;
+                            this.addBeamSegment(
+                                seg.x1, seg.z1, seg.x2, seg.z2,
+                                spec.hex, 0.19 * boost, Math.min(0.85, 0.62 * boost), elapsed, 6.2, 0.0, 3, ySpread, true
+                            );
+                            if (seg.hop > 0 && idx % 3 === 0) {
+                                this.addFuzzyBgLight(seg.x1, seg.z1, seg.x2, seg.z2, spec.hex, 1.8, 0.075, elapsed);
+                                this.addCausticFlare(seg.x2, seg.z2, spec.hex, 0.56, 0.52, 4, ySpread);
+                            }
+                        });
+
+                        // 5-bounce multi-way internal Fresnel reflection lattice inside EVERY hit crystal
+                        trace.bounceLattice.forEach((b) => {
+                            const fade = Math.pow(0.76, b.depth);
+                            const boost = b.hop > 0 ? 1.25 : 1.0;
+                            const yBounce = ySpread + (b.depth % 2 === 0 ? 1 : -1) * (0.06 + b.depth * 0.055);
+                            this.addBeamSegment(
+                                b.x1, b.z1, b.x2, b.z2,
+                                spec.hex, (0.13 * fade + 0.045) * boost, Math.min(0.75, 0.46 * fade * boost), elapsed, 5.8, 0.0, 3, yBounce, true
+                            );
+                            if (idx % 3 === 0 && b.depth < 3) {
+                                this.addCausticFlare(b.x2, b.z2, spec.hex, 0.40 * fade * boost, 0.46 * fade * boost, 4, yBounce);
+                            }
+                        });
+
+                        // Secondary escaping refracted rainbow beams
+                        trace.secondaryWisps.forEach((w) => {
+                            const isInteractiveSec = w.depth === 0 && hasSecondaryTarget;
+                            const len = isInteractiveSec ? 13.5 : (w.depth === 0 ? 6.5 : 3.2);
+                            const wx2 = w.x + w.dx * len;
+                            const wz2 = w.z + w.dz * len;
+
+                            if (isInteractiveSec && idx % 3 === 0) {
+                                this.addFuzzyBgLight(w.x, w.z, wx2, wz2, spec.hex, 2.2, 0.055, elapsed);
+                            }
+                            this.addBeamSegment(
+                                w.x, w.z, wx2, wz2,
+                                spec.hex,
+                                isInteractiveSec ? 0.24 : 0.16,
+                                isInteractiveSec ? 0.48 : 0.22,
+                                elapsed, 6.8, isInteractiveSec ? 0.25 : 0.85, 2, 0.01
+                            );
+
+                            // Check secondary rainbow hits against secondary targets
+                            if (w.depth === 0) {
+                                this.targetMeshes.forEach((t) => {
+                                    if (t.beamType !== 'secondary' || t.colorId !== spec.id) return;
+                                    const vx = t.x - w.x;
+                                    const vz = t.z - w.z;
+                                    const proj = vx * w.dx + vz * w.dz;
+                                    if (proj > 0) {
+                                        const perpDist = Math.abs(vx * w.dz - vz * w.dx);
+                                        if (perpDist < 0.58) {
+                                            t.hit = true;
+                                        }
+                                    }
+                                });
+                            }
+                        });
+
+                        // Primary exiting rainbow spectrum beam
+                        if (trace.exitOrigin && trace.exitDir) {
+                            const ex = trace.exitOrigin.x;
+                            const ez = trace.exitOrigin.z;
+                            const dx = trace.exitDir.x;
+                            const dz = trace.exitDir.z;
+                            const outX = ex + dx * 14.0;
+                            const outZ = ez + dz * 14.0;
+
+                            if (idx % 2 === 0) {
+                                this.addFuzzyBgLight(ex, ez, outX, outZ, spec.hex, 2.5, 0.072, elapsed);
+                            }
+                            if (idx % 3 === 0) {
+                                this.addCausticFlare(ex, ez, spec.hex, 0.55, 0.50, 4, 0.03);
+                            }
+                            this.addBeamSegment(
+                                ex, ez, outX, outZ,
+                                spec.hex, 0.30, 0.62, elapsed, 7.2, 0.25, 2, 0.01
+                            );
+
+                            // Check primary rainbow hits against primary targets
+                            this.targetMeshes.forEach((t) => {
+                                if (t.beamType !== 'primary' || t.colorId !== spec.id) return;
+                                const vx = t.x - ex;
+                                const vz = t.z - ez;
+                                const proj = vx * dx + vz * dz;
+                                if (proj > 0) {
+                                    const perpDist = Math.abs(vx * dz - vz * dx);
+                                    if (perpDist < 0.58) {
+                                        t.hit = true;
+                                    }
+                                }
+                            });
+                        }
+                    });
+                }
+
+                // =================================================================
+                // 10. ANIMATION LOOP & TWO-PASS LIQUID GLASS RENDER PIPELINE
+                // =================================================================
+                animate() {
+                    this.rafId = requestAnimationFrame(() => this.animate());
+
+                    const dt = Math.min(this.clock.getDelta(), 0.05);
+                    const elapsed = this.clock.getElapsedTime();
+
+                    // 1. Smoothly damp light orbit angle & every prism's rotation + staggered spring growth
+                    const smooth = Math.min(1, dt * 12);
+                    this.lightAngle += (this.targetLightAngle - this.lightAngle) * smooth;
+
+                    let totalRotVel = 0;
+                    const springK = 140;
+                    const damping = 14;
+                    this.prisms.forEach((p, idx) => {
+                        const prevRot = p.rot;
+                        p.rot += (p.targetRot - p.rot) * smooth;
+                        p.rotVelocity = (p.rot - prevRot) / Math.max(dt, 0.001);
+                        totalRotVel += Math.abs(p.rotVelocity);
+
+                        p.spawnElapsed += dt;
+                        if (p.spawnElapsed >= p.spawnDelay) {
+                            const force = (1.0 - p.scale) * springK;
+                            p.scaleVel += (force - p.scaleVel * damping) * dt;
+                            p.scale = Math.max(0.01, p.scale + p.scaleVel * dt);
+                        }
+
+                        p.group.rotation.y = p.rot;
+                        p.group.scale.setScalar(p.scale);
+                        p.group.position.y = Math.sin(elapsed * 1.6 + idx * 1.2) * 0.06;
+                    });
+
+                    const leadRot = this.prisms[0] ? this.prisms[0].rot : 0;
+
+                    // 2. Subtle background caustic & floating motes reaction to prism movement
+                    this.particles.rotation.y = leadRot * 0.18 + elapsed * 0.015;
+                    if (this.particleUniforms) {
+                        this.particleUniforms.uTime.value = elapsed;
+                    }
+                    this.bgUniforms.uTime.value = elapsed;
+                    this.bgUniforms.uPrismRot.value = leadRot;
+                    this.bgUniforms.uRotVel.value = totalRotVel;
+                    this.bgUniforms.uLightPos.value.set(
+                        (Math.cos(this.lightAngle) * ARENA_RADIUS) / 14.0,
+                        -(Math.sin(this.lightAngle) * ARENA_RADIUS) / 14.0
+                    );
+
+                    // 3. Compute real-time multi-prism optics & target collisions
+                    this.updateOptics(elapsed);
+
+                    // 4. Update targets glow, 2D HUD projection & Unison harmony progress
+                    let allHit = this.targetMeshes.length > 0;
+                    const projVec = new THREE.Vector3();
+                    const width = window.innerWidth;
+                    const height = window.innerHeight;
+
+                    this.targetMeshes.forEach((t) => {
+                        if (t.hit && !t.wasHit) {
+                            this.audio.playChime(t.spec.freq, 0.45, 0.12);
+                        }
+                        if (!t.hit) allHit = false;
+
+                        t.charge += ((t.hit ? 1 : 0) - t.charge) * Math.min(1, dt * 10);
+                        t.ringMat.opacity = 0.55 + t.charge * 0.45;
+                        t.coreMat.opacity = 0.3 + t.charge * 0.7;
+                        t.flareMat.uniforms.uOpacity.value = 0.12 + t.charge * 0.85;
+                        t.group.scale.setScalar(1.0 + t.charge * 0.16);
+
+                        projVec.set(t.x, 0.1, t.z).project(this.camera);
+                        const sx = (projVec.x * 0.5 + 0.5) * width;
+                        const sy = (-projVec.y * 0.5 + 0.5) * height;
+                        t.labelEl.style.left = `${sx}px`;
+                        t.labelEl.style.top = `${sy}px`;
+                        t.labelEl.style.opacity = t.hit ? '1' : '0.45';
+                    });
+
+                    // Unison Harmony charging & auto-revealing Unison Bar
+                    const unisonWrap = document.getElementById('unison-wrapper');
+                    if (!this.levelWon) {
+                        if (allHit) {
+                            this.unisonTimer = Math.min(UNISON_DURATION, this.unisonTimer + dt);
+                            unisonWrap.classList.add('visible');
+                        } else {
+                            this.unisonTimer = Math.max(0, this.unisonTimer - dt * 1.8);
+                            if (this.unisonTimer <= 0.01) {
+                                unisonWrap.classList.remove('visible');
+                            }
+                        }
+
+                        const pct = Math.min(1, this.unisonTimer / UNISON_DURATION);
+                        document.getElementById('unison-fill').style.width = `${(pct * 100).toFixed(1)}%`;
+                        document.getElementById('unison-pct').textContent = `${Math.round(pct * 100)}%`;
+
+                        this.bgUniforms.uUnison.value = pct;
+                        if (this.particleUniforms) {
+                            this.particleUniforms.uUnison.value = pct;
+                        }
+                        this.prisms.forEach((p) => {
+                            if (p.mat) p.mat.uniforms.uUnison.value = pct;
+                        });
+                        this.audio.updateUnisonDrone(pct);
+
+                        if (this.unisonTimer >= UNISON_DURATION) {
+                            this.levelWon = true;
+                            this.audio.updateUnisonDrone(0);
+                            this.audio.playWinChord();
+                            this.showBanner('Harmonic Unison', 'Prism Unlocked');
+                            setTimeout(() => {
+                                this.loadLevel(this.levelIndex + 1);
+                            }, 1650);
+                        }
+                    }
+
+                    // 5. Update Liquid Glass shader uniforms for all prisms
+                    this.prisms.forEach((p) => {
+                        if (p.mat) {
+                            p.mat.uniforms.uTime.value = elapsed;
+                            p.mat.uniforms.uRotVel.value = p.rotVelocity;
+                        }
+                    });
+
+                    // 6. Two-Pass Apple Liquid Glass Render Pipeline:
+                    //    Pass 1: Hide glass shells, render dark caustics + fuzzy light + internal rainbow beams into backdropRT
+                    this.prismGroup.visible = false;
+                    this.renderer.setRenderTarget(this.backdropRT);
+                    this.renderer.render(this.scene, this.camera);
+
+                    //    Pass 2: Show Liquid Glass shells and render final scene with real-time backdrop refraction
+                    this.renderer.setRenderTarget(null);
+                    this.prismGroup.visible = true;
+                    this.renderer.render(this.scene, this.camera);
+                }
+            }
+
+            // Safe startup & re-initialization
+            function startPrismGame() {
+                if (window.__prismGameInstance) {
+                    window.__prismGameInstance.destroy();
+                }
+                window.__prismGameInstance = new PrismGame();
+            }
+
+            window.addEventListener('load', startPrismGame);
+            if (document.readyState === 'complete') {
+                startPrismGame();
+            }
+        })();
+    </script>
+</body>
+</html>
